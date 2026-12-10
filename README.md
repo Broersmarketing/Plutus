@@ -101,6 +101,16 @@ worked out by hand. Both use temporary files and never touch your ledger.
   only).
 - Found a security problem? Please report it privately; [`SECURITY.md`](SECURITY.md) says how.
 
+## Support
+
+- **Questions and bugs:** open an [issue](https://github.com/Broersmarketing/Plutus/issues). Never paste your own
+  figures, statement files, account numbers or anything from `data/` or `memory/` into it. Reproduce the problem on
+  the demo ledger (`tests/fixtures/seed_demo.py`) and share that instead.
+- **Supporting the project:** Plutus is free and stays free. If it saves you time or money and you'd like to give
+  something back, you can [donate through Stripe](https://donate.stripe.com/9B6eVfezSfth8sbf5XcQU02) or use the
+  **Sponsor** button at the top of the repository. Donations are optional and don't buy support, features or
+  priority.
+
 ## License
 
 [MIT](LICENSE). The software comes without warranty. You are responsible for your own financial decisions and for
