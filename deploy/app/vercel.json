@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/app" }],
+  "functions": {
+    "api/app.py": {
+      "maxDuration": 300,
+      "includeFiles": "{app,tools,local_cfo,workflows}/**"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__lightyear__draftOrders",
+      "mcp__lightyear__getOrderDraft",
+      "mcp__lightyear__createInvestmentPlanDraft",
+      "mcp__lightyear__updateInvestmentPlan",
+      "mcp__lightyear__createPriceAlert",
+      "mcp__lightyear__cancelPriceAlert",
+      "mcp__lightyear__createWatchlist",
+      "mcp__lightyear__updateWatchlist",
+      "mcp__lightyear__updateWatchlistItems",
+      "mcp__lightyear__deleteWatchlist",
+      "mcp__lightyear__submitFeedback"
+    ]
+  }
+}

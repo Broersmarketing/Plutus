@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Plutus year in review</title>
+<style>
+/*__SHARED_STYLE__*/
+/* year review only */
+.att-row.note .glyph { color: var(--note); }
+.yr-tags { display: inline-flex; gap: .25rem; }
+td.dim { color: var(--ink-3); }
+.plate-wrap > .ref { margin: 1.25rem 1.5rem 0; }
+.plate-wrap > .ref + .plate-head { padding-top: .25rem; }
+.mgrid td { text-align: right; white-space: nowrap; }
+.picked { color: var(--ink-2); font-size: .8125rem; margin: .25rem 0 .75rem; }
+@media (max-width: 40rem) { #nw-line svg { min-width: 40rem; } #nw-line { padding: 0 1rem !important; } }
+.picked button { font: inherit; color: var(--note); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap"><div class="lint" aria-hidden="true"></div>
+  <div class="mark"><b>Plutus</b><span class="num" id="asof"></span></div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <nav class="tabs" aria-label="Sections">
+    <a href="#gaps">Gaps</a><a href="#why">Net worth</a><a href="#cashflow">Cash flow</a><a href="#income">Income</a><a href="#budgets">Budgets</a><a href="#radars">Radars</a>
+  </nav>
+  <div class="tools">
+    <button class="tool" id="hide" aria-pressed="false" title="Mask every amount; percentages and dates stay">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 8s2.4-4.2 6.5-4.2S14.5 8 14.5 8s-2.4 4.2-6.5 4.2S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.9"/></svg><span>Hide amounts</span></button>
+    <button class="tool" id="theme" title="Switch between the light and the dark theme">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="theme-l">Dark</span></button>
+  </div>
+</div></div>
+
+<main>
+  <div class="attention wrap" id="gaps"><div class="panel" id="att"></div></div>
+  <div class="wrap">
+    <div class="sky">
+      <aside class="margin" id="margin"></aside>
+      <div class="plate-wrap">
+        <div class="plate-head"><h1 id="plate-title">The year in net worth</h1><span class="cap" id="plate-date"></span></div>
+        <div class="scroll" id="nw-line" style="padding:0 1.5rem"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec" id="why"><div class="wrap">
+    <div class="sec-head"><h2>Why net worth changed</h2><p id="why-note"></p></div>
+    <div id="why-body"></div>
+  </div></section>
+
+  <section class="sec" id="cashflow"><div class="wrap">
+    <div class="sec-head"><h2>Where the money went</h2><p id="cf-note"></p></div>
+    <div id="cf-body"></div>
+  </div></section>
+
+  <section class="sec" id="income"><div class="wrap">
+    <div class="sec-head"><h2>Dividends and interest</h2><p id="inc-note"></p></div>
+    <div id="inc-body"></div>
+  </div></section>
+
+  <section class="sec" id="budgets"><div class="wrap">
+    <div class="sec-head"><h2>Budgets</h2><p id="bud-note"></p></div>
+    <div id="bud-body"></div>
+  </div></section>
+
+  <section class="sec" id="radars"><div class="wrap">
+    <div class="sec-head"><h2>Radars</h2><p id="rad-note"></p></div>
+    <div id="rad-body"></div>
+  </div></section>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const DATA = /*__YEAR_REVIEW_DATA__*/null;
+const $ = (s, r = document) => r.querySelector(s);
+/*__SHARED_SCRIPT__*/
+
+const R = DATA && DATA.review;
+const incomplete = b => b && b.complete === false ? H("span", { class: "tag alert", text: "incomplete" }) : null;
+const block = (cls, title, note, body, b) => H("div", { class: cls }, refLine(["Period", `${fdate(R.period.from)} to ${fdate(R.period.to)}`], ["Source", "year review"]), H("h3", { class: "sub" }, title, incomplete(b)), note ? H("p", { class: "subnote", text: note }) : null, body);
+const dot = t => { t = humanDates(String(t || "")).trim(); return /[.!?]$/.test(t) ? t : t + "."; };
+const period = () => `${fdate(R.period.from)} to ${fdate(R.period.to)}`;
+
+/* ---------- gaps ---------- */
+function renderGaps() {
+  const host = $("#att"), items = R.gaps || [], hard = items.filter(g => g.severity === "incomplete");
+  host.append(refLine(["Period", period()], ["Source", "year review, data checks"]));
+  host.append(H("div", { class: "att-head" }, H("h2", { text: hard.length ? `${hard.length} ${hard.length === 1 ? "gap" : "gaps"} in the data` : "Nothing is missing" }),
+    H("span", { class: "muted", text: R.label })));
+  if (!items.length) { host.append(H("p", { class: "att-clear", text: "Every month has bank data, every transaction has a category and an exchange rate, and the ledger holds data from before the year began." })); return; }
+  const SHOW = 3;
+  items.forEach((g, n) => host.append(H("div", { class: "att-row " + (g.severity === "incomplete" ? "high" : "note"), hidden: n >= SHOW ? "" : null },
+    H("span", { class: "glyph" }, ringGlyph()), H("h3", { text: cap(g.code) }), H("p", { text: humanDates(g.detail) }),
+    H("span", { class: "src", text: g.severity === "incomplete" ? "makes figures incomplete" : "for your information" }))));
+  if (items.length > SHOW) { const b = H("button", { class: "more", text: `Show ${items.length - SHOW} more`, onclick: () => { host.querySelectorAll(".att-row[hidden]").forEach(r => r.hidden = false); b.remove(); } }); host.append(b); }
+  else host.append(H("div", { style: "height:.75rem" }));
+}
+
+/* ---------- margin and the net worth line ---------- */
+function renderMargin() {
+  const host = $("#margin"), nw = R.net_worth, c = R.cash_flow, inc = R.investment_income;
+  host.append(refLine(["Period", period()], ["Source", "net worth change, cash flow"]));
+  const worth = H("div", { class: "worth" }, H("div", { class: "cap", text: "Change in net worth" }));
+  if (nw && nw.ok) {
+    worth.append(H("div", { class: "fig amt", text: signed(nw.change) }),
+      H("div", { class: "delta" }, "from ", H("b", { class: "amt num", text: fm0(nw.net_worth_from) }), ` on ${fdate(nw.from)} to `, H("b", { class: "amt num", text: fm0(nw.net_worth_to) }), ` on ${fdate(nw.to)}`));
+    if (!nw.complete) worth.append(H("div", { class: "delta" }, H("span", { class: "tag alert", text: "incomplete" }), " see the gaps above"));
+  } else worth.append(na("Not available: " + ((nw && nw.error) || "the tool did not run") + "."));
+  host.append(worth);
+  const rows = [];
+  if (c) rows.push(["Income", fm0(c.income), null, true], ["Spending", fm0(c.spending), null, true], ["Kept", signed(c.kept), "Income minus spending, " + period() + (c.complete ? "" : " (incomplete)"), true],
+    ["Savings rate", c.savings_rate === null ? "n/a" : pct(c.savings_rate, 0), "Data through " + fdate(c.data_through)]);
+  if (inc && inc.ok) rows.push("sep", ["Dividends and interest", fm(inc.totals.gross), `Before ${fm(inc.totals.tax_withheld)} withheld; ${period()}`, true]);
+  host.append(facts(rows));
+}
+function renderLine() {
+  const p = R.net_worth_by_month_end, host = $("#nw-line");
+  const pd = $("#plate-date"), head = pd.parentNode; pd.remove();
+  head.before(refLine(["Month ends", period()], ["Source", "ledger valuation"], DATA.meta.synthetic ? H("span", { class: "tag", style: "margin-left:0", text: "synthetic demo data" }) : null));
+  if (!p || (p.points || []).length < 2) { host.append(na("Not enough month ends to draw a line.")); return; }
+  host.append(lineChart(p.points));
+  $("#legend").append(H("span", { text: "Net worth at each month end, valued with the prices and balances known on that date (the same figures are in the table under Cash flow)." + (p.complete ? "" : " At least one month end could not be valued in full.") }));
+}
+
+/* ---------- why net worth changed ---------- */
+function renderWhy() {
+  const host = $("#why-body"), nw = R.net_worth;
+  $("#why-note").textContent = "The parts add up to the change exactly. A large part that is not explained by transactions means data is missing, not that money vanished.";
+  if (!nw || !nw.ok) { host.append(na("Not available: " + ((nw && nw.error) || "the tool did not run") + ".")); return; }
+  const tb = H("table", {}, H("thead", {}, H("tr", {}, th("Why it changed"), th("Amount", true)))), b = H("tbody");
+  for (const [k, label] of PARTS) { const v = num(nw.parts[k]); if (!v) continue; b.append(H("tr", {}, td(label), td(signed(v), { r: 1, num: 1, amt: 1 }))); }
+  if (!b.rows.length) b.append(H("tr", {}, td("No change"), td("")));
+  tb.append(b, H("tfoot", {}, H("tr", { class: "total" }, td("Change in net worth"), td(signed(nw.change), { r: 1, num: 1, amt: 1 }))));
+  const cols = H("div", { class: "cols" });
+  cols.append(block("c6", "The change, part by part", `From the end of ${fdate(nw.from)} to the end of ${fdate(nw.to)} (tools/net_worth_change.py).`, H("div", { class: "scroll" }, tb), nw));
+  const d = nw.investment_result_detail || {}, side = [];
+  if (num(d.currency_on_opening_holdings)) side.push(["Of the investment result: exchange rates on what was held at the start", signed(d.currency_on_opening_holdings), null, true]);
+  for (const m of nw.manual_assets || []) side.push([m.name, signed(m.change), `${cap(m.kind)}; value dated ${fdate(m.data_date_to)}`, true]);
+  const snaps = Object.entries(nw.snapshots || {}).map(([d, s]) => `${fdate(d)}: ${s.stored === null ? "no stored snapshot, recomputed" : "stored snapshot " + fm(s.stored) + (num(s.differs_by) ? ", recomputed differs by " + signed(s.differs_by) : ", matches")}`);
+  cols.append(block("c6", "Details", "Manual assets and debts as valued on the dates shown.", H("div", {}, side.length ? facts(side) : na("No manual assets changed value."),
+    H("p", { class: "subnote", style: "margin-top:.9rem", text: "Snapshots: " + snaps.join("; ") + "." }),
+    (nw.warnings || []).length ? H("ul", { class: "plain" }, ...nw.warnings.map(w => H("li", { text: humanDates(w) }))) : null)));
+  host.append(cols);
+}
+
+/* ---------- cash flow ---------- */
+function renderCash() {
+  const host = $("#cf-body"), c = R.cash_flow, months = R.months.items || [], top = R.top_spending_categories, big = R.largest_months;
+  $("#cf-note").textContent = `Income and spending as tools/cashflow.py counts them: transfers between your own accounts and money moved to investments are not spending. Bank data through ${fdate(c.data_through)}.`;
+  if (!months.some(m => num(m.income) || num(m.spending))) { host.append(na("No income or spending in this period. Import the bank statements for the year to fill this section.")); return; }
+  const cols = H("div", { class: "cols" }), right = H("div", { class: "c5" });
+  const rows = by => Object.entries(by || {}).slice(0, 8).map(([k, v]) => ({ label: k === "(uncategorised)" ? "Not categorised yet" : k, value: num(v), unknown: k === "(uncategorised)" }));
+  const showCats = (m) => {
+    right.replaceChildren();
+    const rec = m ? months.find(x => x.month === m) : null;
+    const list = rec ? rows(rec.spending_by_category) : top.items.map(i => ({ label: i.uncategorised ? "Not categorised yet" : i.category, value: num(i.amount), unknown: i.uncategorised }));
+    const total = num(rec ? rec.spending : top.total);
+    right.append(refLine(["Period", rec ? fdate(rec.as_of) : period()], ["Source", "cash flow"]), H("h3", { class: "sub" }, rec ? `Spending in ${fmonth(m)}` : "Top spending categories", rec ? null : incomplete(top)),
+      H("p", { class: "picked" }, rec ? `${fdate(rec.as_of)}${rec.covered ? "" : " · no bank data, unknown"} · ` : `${period()} · ${top.categories} ${top.categories === 1 ? "category" : "categories"} · `,
+        rec ? H("button", { type: "button", text: "Whole year", onclick: () => pick(null) }) : "click a month to see its categories"),
+      list.length ? barList(list, total) : na("No spending recorded."),
+      H("p", { class: "subnote", style: "margin-top:.6rem", text: "A hatched bar has no category yet." }));
+  };
+  let chart;
+  const pick = m => { const nc = columns(months.map(x => ({ ...x, net: x.kept })), m, pick); chart.replaceWith(nc); chart = nc; showCats(m); };
+  chart = columns(months.map(x => ({ ...x, net: x.kept })), null, pick);
+  cols.append(H("div", { class: "c7" }, refLine(["Bank data through", dtag(c.data_through)], ["Source", "cash flow"]), H("h3", { class: "sub" }, "Income and spending per month", incomplete(c)), H("p", { class: "subnote", text: period() + ". Income is the outline, spending the filled bar; a hatched bar is a month not finished." }),
+    H("div", { class: "keys" }, H("span", {}, H("i", { class: "o" }), "Income (outline)"), H("span", {}, H("i", { style: "background:var(--spend)" }), "Spending (filled)")), H("div", { class: "scroll" }, chart)), right);
+  showCats(null);
+  host.append(cols);
+  const tags = {};
+  const tag = (m, t) => (tags[m] = tags[m] || []).push(t);
+  (big.spending || []).forEach((r, i) => tag(r.month, i ? "high spending" : "most spending"));
+  (big.income || []).slice(0, 1).forEach(r => tag(r.month, "most income"));
+  (big.kept_most || []).forEach(r => tag(r.month, "kept most"));
+  (big.kept_least || []).forEach(r => tag(r.month, "kept least"));
+  const tb = H("table", {}, H("thead", {}, H("tr", {}, th("Month ending", false, true), th("Income", true, true), th("Spending", true, true), th("Kept", true, true), th("Savings rate", true, true), th("Not categorised", true, true), th("Net worth at month end", true, true), th("Notes")))), b = H("tbody");
+  const pts = {}; for (const p of (R.net_worth_by_month_end.points || [])) pts[p.as_of] = p;
+  for (const m of months) {
+    const p = pts[m.as_of];
+    const notes = H("span", { class: "yr-tags" }, ...(tags[m.month] || []).map(t => H("span", { class: "tag", text: t })), !m.covered ? H("span", { class: "tag alert", text: "no bank data" }) : null, m.partial ? H("span", { class: "tag", text: "not finished" }) : null);
+    b.append(H("tr", {}, td(H("span", { style: "white-space:nowrap", text: fdate(m.as_of) }), { sort: m.month }), td(fm(m.income), { r: 1, num: 1, amt: 1, sort: m.income, stale: !m.covered }), td(fm(m.spending), { r: 1, num: 1, amt: 1, sort: m.spending, stale: !m.covered }),
+      td(signed(m.kept), { r: 1, num: 1, amt: 1, sort: m.kept }), td(m.savings_rate === null ? "n/a" : pct(m.savings_rate, 0), { r: 1, num: 1, sort: m.savings_rate ?? -9 }), td(fm(m.uncategorised_spending), { r: 1, num: 1, amt: 1, sort: m.uncategorised_spending }),
+      td(p ? fm0(p.net_worth) : "n/a", { r: 1, num: 1, amt: 1, sort: p ? p.net_worth : 0 }), td(notes)));
+  }
+  tb.append(b, H("tfoot", {}, H("tr", { class: "total" }, td("The year" + (R.year_to_date ? " so far" : "")), td(fm(c.income), { r: 1, num: 1, amt: 1 }), td(fm(c.spending), { r: 1, num: 1, amt: 1 }), td(signed(c.kept), { r: 1, num: 1, amt: 1 }),
+    td(c.savings_rate === null ? "n/a" : pct(c.savings_rate, 0), { r: 1, num: 1 }), td(fm(c.uncategorised.spending), { r: 1, num: 1, amt: 1 }), td(""), td(""))));
+  sortable(tb);
+  host.append(H("div", { class: "c12", style: "margin-top:1.25rem" }, refLine(["Period", period()], ["Source", "cash flow"]), H("h3", { class: "sub" }, "Month by month", incomplete(R.months)), H("p", { class: "subnote", text: "Each month dated by its last day. " + big.note + " A hatched cell has no bank data behind it." }), H("div", { class: "scroll" }, tb)));
+}
+
+/* ---------- income ---------- */
+function renderIncome() {
+  const host = $("#inc-body"), inc = R.investment_income;
+  $("#inc-note").textContent = "What the accounts received and what was withheld, from tools/income.py. This is not a tax calculation; your tax adviser decides what is due.";
+  if (!inc || !inc.ok) { host.append(na("Not available: " + ((inc && inc.error) || "the tool did not run") + ".")); return; }
+  const t = inc.totals, cols = H("div", { class: "cols" });
+  cols.append(block("c4", "The year", `${period()}. ${inc.last_date ? "Last payment " + fdate(inc.last_date) + "." : "No payments."}`, facts([["Dividends", fm(t.dividends), null, true], ["Interest", fm(t.interest), null, true], ["Tax withheld", fm(t.tax_withheld), null, true], "sep", ["Net received", fm(t.net), `${inc.payments} payment(s)`, true]]), inc));
+  if ((inc.by_holding || []).length) {
+    const tb = H("table", {}, H("thead", {}, H("tr", {}, th("Holding", false, true), th("Country"), th("Dividends", true, true), th("Withheld", true), th("Payments", true), th("Last paid", true, true)))), b = H("tbody");
+    for (const h of inc.by_holding) b.append(H("tr", {}, td(H("span", { class: "name", text: h.label })), td(h.country), td(fm(h.dividends), { r: 1, num: 1, amt: 1, sort: h.dividends }), td(fm(h.tax_withheld), { r: 1, num: 1, amt: 1 }), td(String(h.payments), { r: 1, num: 1 }), td(fdate(h.last_date), { r: 1, sort: h.last_date || "" })));
+    tb.append(b); sortable(tb);
+    cols.append(block("c8", "Per holding", "Dividends per instrument; tax is the tax linked to that instrument.", H("div", { class: "scroll" }, tb)));
+  } else cols.append(block("c8", "Per holding", null, na(num(t.dividends) ? "The dividends in this period are not tied to an instrument, so they cannot be shown per holding." : "No dividends in this period.")));
+  host.append(cols);
+}
+
+/* ---------- budgets ---------- */
+function renderBudgets() {
+  const host = $("#bud-body"), bud = R.budgets;
+  if (!bud || !bud.available) { $("#bud-note").textContent = "Kept or exceeded, month by month."; host.append(na(dot((bud && bud.note) || "No budgets are stored"))); return; }
+  $("#bud-note").textContent = humanDates((bud.notes || []).join(" "));
+  const ms = bud.months || [], head = H("tr", {}, th("Budget"), th("Limit", true), ...ms.map(m => th(fmonth(m.month), true)), th("Kept", true), th("Exceeded", true));
+  const tb = H("table", { class: "mgrid" }, H("thead", {}, head)), b = H("tbody");
+  for (const pb of bud.per_budget) {
+    const cells = ms.map(m => { const r = m.budgets.find(x => x.category === pb.category); if (!r) return td("");
+      const c = td(r.status === "unknown" ? "unknown" : fm0(r.spent), { r: 1, num: 1, amt: r.status !== "unknown", stale: r.status === "unknown" });
+      if (r.status === "exceeded") c.append(H("span", { class: "tag alert", text: "over" })); if (r.before_limit_was_set) c.classList.add("dim");
+      hover(c, host => tipRows(host, `${pb.category}, ${fmonth(m.month)}`, r.status === "unknown" ? "unknown" : fm(r.spent), [["Limit", fm(r.monthly_limit), true], ["Over by", num(r.over_by) ? fm(r.over_by) : null, true], ["Measured through", fdate(m.as_of)], ["Note", r.before_limit_was_set ? "before this limit was set" : null]]));
+      c.tabIndex = 0; return c; });
+    b.append(H("tr", {}, td(H("span", { class: "name", text: pb.category })), td(fm0(pb.monthly_limit), { r: 1, num: 1, amt: 1 }), ...cells, td(String(pb.kept), { r: 1, num: 1 }), td(String(pb.exceeded), { r: 1, num: 1 })));
+  }
+  tb.append(b);
+  host.append(block("c12", "Spent per month against today's limit", `${period()}. Each cell is that month's spending in the budget's categories; greyed months are before the limit was set.`, H("div", { class: "scroll" }, tb), bud));
+}
+
+/* ---------- radars ---------- */
+function renderRadars() {
+  const host = $("#rad-body"), r = R.radars;
+  $("#rad-note").textContent = "Standing checks that ran in this period, from the radar_runs table.";
+  if (!r || !r.available) { host.append(na(dot((r && r.note) || "No Radar history"))); return; }
+  if (!r.per_radar.length) { host.append(na(dot((r.notes || ["No Radar ran inside this period."]).join(" ")))); return; }
+  const tb = H("table", {}, H("thead", {}, H("tr", {}, th("Radar", false, true), th("Runs", true, true), th("Found something", true, true), th("Alerts sent", true, true), th("First found", true), th("Last found", true), th("Last run", true)))), b = H("tbody");
+  for (const x of r.per_radar) b.append(H("tr", {}, td(H("span", { class: "name", text: cap(x.slug.replace(/-/g, " ")) })), td(String(x.runs), { r: 1, num: 1 }), td(String(x.found_something), { r: 1, num: 1 }), td(String(x.alerts_sent), { r: 1, num: 1 }),
+    td(x.first_found ? fdate(x.first_found) : "never", { r: 1 }), td(x.last_found ? fdate(x.last_found) : "never", { r: 1 }), td(fdate(x.last_run), { r: 1 })));
+  tb.append(b, H("tfoot", {}, H("tr", { class: "total" }, td("All Radars"), td(String(r.runs), { r: 1, num: 1 }), td(String(r.found_something), { r: 1, num: 1 }), td(String(r.alerts_sent), { r: 1, num: 1 }), td(""), td(""), td(""))));
+  sortable(tb);
+  host.append(block("c12", "Per Radar", dot(period() + ". " + (r.notes || []).join(" ")), H("div", { class: "scroll" }, tb)));
+}
+
+if (!DATA) { document.querySelector("main").replaceChildren(H("div", { class: "wrap", style: "padding:4rem 2rem" }, na("This file is the empty template. Run tools/build_dashboard.py --year-review YYYY to fill it."))); }
+else {
+  document.title = "Plutus · " + R.label;
+  $("#asof").textContent = R.year_to_date ? `${R.year} to date, through ${fdate(R.period.to)}` : `the year ${R.year}`;
+  $("#plate-title").textContent = R.year_to_date ? `${R.year} so far, in net worth` : `${R.year} in net worth`;
+  initControls(); renderGaps(); renderMargin(); renderLine(); renderWhy(); renderCash(); renderIncome(); renderBudgets(); renderRadars();
+  const f = $("#foot");
+  if (DATA.meta.dashboard) f.append(H("p", {}, "Back to the ", H("a", { href: DATA.meta.dashboard, text: "dashboard" }), "."));
+  f.append(H("p", { text: `Built ${DATA.meta.generated_at.replace("T", " ").replace("Z", " UTC")} from your local ledger. Every figure was computed by the tools; this page only draws them. It describes the past and contains no forecast.` }),
+    H("p", { text: "This file loads nothing from the internet and sends nothing anywhere. It does not tell you to buy or sell anything." }));
+}
+</script>
+</body>
+</html>

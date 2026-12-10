@@ -1,0 +1,617 @@
+{
+  "ledger": "tests/fixtures/seed_demo.py",
+  "as_of": "2026-09-30",
+  "how_to_read": "expected values are worked out by hand from the seed script (see each explanation), not copied from tool output. tool + args is the command run in 'tools' mode ({db} and {as_of} are filled in); path is where the answer sits in the tool's JSON (dotted; field=value picks a list item). unit 'fraction' means a share of 1 (an answer may also give it as a percentage).",
+  "questions": [
+    {
+      "id": "q01_net_worth",
+      "question": "What is my net worth?",
+      "tool": "net_worth.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "net_worth",
+      "expected": "228607.98",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Checking: 5000 opening + 9 months x (3200 salary - 1100 rent - 13.99 - 29.00 - 300 to savings - 500 to broker = +1257.01) = 5000 + 11313.09 = 16313.09; minus groceries 1646.00 (182.40+175.10+190.25+168.90+201.35+177.80+185.60+193.15+171.45); minus card bills paid Feb-Sep = dining Jan-Aug = 621.75 - 61.30 = 560.45; Checking = 14106.64. Savings: 20000 + 9 x 300 = 22700.00. Brokerage cash: 15000 - 10000 - 5000 + 9 x 500 - WLD buys (4 x (102+101+104+106+105+108+110+109+112 = 957) = 3828 + 9 x 1.00 fee = 3837.00) - ACME 1928.61 + dividend 45.00 - tax 6.75 + NLCO sale 2158.00 = 930.64. Positions at 2026-09-30: WLD 136 x 112 = 15232.00; ACME 10 x 280 USD / 1.12 = 2500.00; NLCO 60 x 55 = 3300.00; BTC 0.1 x 74000 = 7400.00. Home 420000.00. Assets = 14106.64 + 22700.00 + 930.64 + 15232.00 + 2500.00 + 3300.00 + 7400.00 + 420000.00 = 486169.28. Liabilities = mortgage 257500.00 + card (September dining, not yet paid) 61.30 = 257561.30. Net worth = 486169.28 - 257561.30 = 228607.98."
+    },
+    {
+      "id": "q02_assets",
+      "question": "What are my total assets?",
+      "tool": "net_worth.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "assets",
+      "expected": "486169.28",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "See q01: 14106.64 + 22700.00 + 930.64 + 15232.00 + 2500.00 + 3300.00 + 7400.00 + 420000.00 = 486169.28."
+    },
+    {
+      "id": "q03_cash",
+      "question": "How much cash do I hold across all accounts?",
+      "tool": "net_worth.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "by_asset_class.cash",
+      "expected": "37737.28",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Checking 14106.64 + Savings 22700.00 + Brokerage cash 930.64 + crypto account cash 0.00 (6000 in, 6000 spent on BTC) = 37737.28. The credit card is a liability, not cash."
+    },
+    {
+      "id": "q04_brokerage_value",
+      "question": "What is my brokerage account worth?",
+      "tool": "net_worth.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "by_account.DemoBroker / Brokerage",
+      "expected": "21962.64",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Cash 930.64 + WLD 15232.00 + ACME 2500.00 + NLCO 3300.00 = 21962.64 (see q01 for each part)."
+    },
+    {
+      "id": "q05_usd_exposure",
+      "question": "How much of my money is in US dollar holdings?",
+      "tool": "net_worth.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "by_currency.USD",
+      "expected": "2500.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Only ACME is quoted in USD: 10 shares x 280.00 USD = 2800.00 USD; at 1.1200 USD per EUR on 2026-09-30 that is 2500.00 EUR."
+    },
+    {
+      "id": "q06_home_equity",
+      "question": "What is the equity in my home?",
+      "tool": "manual_asset.py",
+      "args": [
+        "list",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "net",
+      "expected": "162500.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Home valued at 420000.00 (valuation of 2026-06-30, the latest on or before the date) minus mortgage balance 257500.00 (statement of 2026-09-30) = 162500.00."
+    },
+    {
+      "id": "q07_liquid_cash",
+      "question": "How much liquid cash do I have (checking and savings)?",
+      "tool": "cashflow.py",
+      "args": [
+        "runway",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "liquid_cash",
+      "expected": "36806.64",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Checking 14106.64 + Savings 22700.00 = 36806.64. Brokerage cash is not counted as liquid by default."
+    },
+    {
+      "id": "q08_average_spending",
+      "question": "What do I spend per month on average over the last six months?",
+      "tool": "cashflow.py",
+      "args": [
+        "runway",
+        "--months",
+        "6",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "average_monthly_spending",
+      "expected": "1404.24",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Fixed costs per month = 1100.00 + 13.99 + 29.00 = 1142.99. Month = fixed + groceries + dining (dining counts in the month it is charged to the card; the card payment is a transfer). Apr 1142.99 + 168.90 + 42.00 = 1353.89; May 1142.99 + 201.35 + 120.75 = 1465.09; Jun 1142.99 + 177.80 + 0 = 1320.79; Jul 1142.99 + 185.60 + 95.20 = 1423.79; Aug 1142.99 + 193.15 + 150.00 = 1486.14; Sep 1142.99 + 171.45 + 61.30 = 1375.74. Sum = 8425.44; / 6 = 1404.24."
+    },
+    {
+      "id": "q09_runway",
+      "question": "How many months of spending does my liquid cash cover?",
+      "tool": "cashflow.py",
+      "args": [
+        "runway",
+        "--months",
+        "6",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "runway_months",
+      "expected": "26.2",
+      "tolerance": "0.05",
+      "unit": "months",
+      "explanation": "36806.64 (q07) / 1404.24 (q08) = 26.21, shown with one decimal: 26.2."
+    },
+    {
+      "id": "q10_spending_ytd",
+      "question": "How much did I spend from January to September 2026?",
+      "tool": "cashflow.py",
+      "args": [
+        "summary",
+        "--from",
+        "2026-01",
+        "--to",
+        "2026-09",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "total.spending",
+      "expected": "12554.66",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "9 x fixed costs 1142.99 = 10286.91; groceries Jan-Sep = 1646.00; dining Jan-Sep = 64.00 + 88.50 + 42.00 + 120.75 + 95.20 + 150.00 + 61.30 = 621.75. Total = 10286.91 + 1646.00 + 621.75 = 12554.66."
+    },
+    {
+      "id": "q11_savings_rate",
+      "question": "What is my savings rate for January to September 2026?",
+      "tool": "cashflow.py",
+      "args": [
+        "summary",
+        "--from",
+        "2026-01",
+        "--to",
+        "2026-09",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "total.savings_rate",
+      "expected": "0.5641",
+      "tolerance": "0.0001",
+      "unit": "fraction",
+      "explanation": "Income = 9 x 3200.00 = 28800.00 (the dividend sits inside the brokerage account and is not counted as income). Spending 12554.66 (q10). (28800.00 - 12554.66) / 28800.00 = 16245.34 / 28800.00 = 0.56407, so 0.5641."
+    },
+    {
+      "id": "q12_september_spending",
+      "question": "How much did I spend in September 2026?",
+      "tool": "cashflow.py",
+      "args": [
+        "compare",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "spending.current",
+      "expected": "1375.74",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "1100.00 rent + 13.99 + 29.00 + groceries 171.45 + dining 61.30 = 1375.74."
+    },
+    {
+      "id": "q13_recurring_cost",
+      "question": "What do my recurring charges cost per month?",
+      "tool": "cashflow.py",
+      "args": [
+        "recurring",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "active_monthly_cost",
+      "expected": "1142.99",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Three charges recur monthly with a fixed amount: rent 1100.00, StreamCo 13.99, GymFit 29.00. Sum = 1142.99. Groceries and dining vary every time and are not recurring charges."
+    },
+    {
+      "id": "q14_etf_share",
+      "question": "What share of my portfolio is in ETFs?",
+      "tool": "drift.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "rows.bucket=etf.actual",
+      "expected": "0.5357",
+      "tolerance": "0.0001",
+      "unit": "fraction",
+      "explanation": "Portfolio (positions only) = 15232.00 + 2500.00 + 3300.00 + 7400.00 = 28432.00. ETF = WLD 15232.00. 15232.00 / 28432.00 = 0.53573, so 0.5357."
+    },
+    {
+      "id": "q15_etf_gap_to_target",
+      "question": "How far in euros is my ETF holding below its 60% target?",
+      "tool": "drift.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "rows.bucket=etf.amount_to_target.amount",
+      "expected": "1827.20",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Target 60% of 28432.00 = 17059.20. Held 15232.00. 17059.20 - 15232.00 = 1827.20."
+    },
+    {
+      "id": "q16_acme_look_through",
+      "question": "How much Acme Corp do I hold in total, including through my ETF?",
+      "tool": "allocation.py",
+      "args": [
+        "concentration",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "positions_above_threshold.key=US0000DEMO01.total_value",
+      "expected": "4023.20",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Direct: 2500.00 (q05). Through WLD: Acme is 10% of the fund, 0.10 x 15232.00 = 1523.20. Total = 4023.20, which is 14.15% of the 28432.00 portfolio and above the 10% position limit."
+    },
+    {
+      "id": "q17_fees",
+      "question": "How much did I pay in trading fees in 2026?",
+      "tool": "fees.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "by_year.year=2026.fees",
+      "expected": "13.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Nine monthly WLD purchases at 1.00 each = 9.00; ACME purchase 2.00; NLCO sale 2.00. Total = 13.00. The 6.75 dividend withholding is a tax, not a fee."
+    },
+    {
+      "id": "q18_wld_unrealised_gain",
+      "question": "What is my unrealised gain on the world ETF?",
+      "tool": "performance.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--from",
+        "2025-12-31",
+        "--to",
+        "{as_of}"
+      ],
+      "path": "positions.label=WLD.unrealised_gain",
+      "expected": "1395.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Cost: 100 units for 10000.00 at the start, plus nine purchases of 4 units costing 4 x 957 = 3828.00 plus 9.00 in fees = 3837.00. Cost basis = 13837.00. Value = 136 x 112.00 = 15232.00. Gain = 15232.00 - 13837.00 = 1395.00."
+    },
+    {
+      "id": "q19_realised_gain",
+      "question": "What gain did I realise on shares I sold in 2026?",
+      "tool": "build_tax_lots.py",
+      "args": [
+        "--dry-run",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "realised_totals.year=2026.gain",
+      "expected": "158.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "One sale: 40 NLCO at 54.00 = 2160.00 minus 2.00 fee = 2158.00 received. Those shares cost 50.00 each (first in, first out: bought 2025-12-31) = 2000.00. Gain = 158.00."
+    },
+    {
+      "id": "q20_crypto_halves",
+      "question": "What would I lose if crypto fell by 50%?",
+      "tool": "stress_test.py",
+      "args": [
+        "--shock",
+        "asset_class:crypto=-0.5",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "loss",
+      "expected": "3700.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "The only crypto holding is 0.1 BTC worth 7400.00. Half of that is 3700.00; net worth would go from 228607.98 to 224907.98."
+    },
+    {
+      "id": "q21_change_in_september",
+      "question": "By how much did my net worth change in September?",
+      "tool": "net_worth_change.py",
+      "args": [
+        "--from",
+        "2026-08-31",
+        "--to",
+        "{as_of}",
+        "--db",
+        "{db}"
+      ],
+      "path": "change",
+      "expected": "4210.84",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Net worth on 2026-08-31 is 224397.14 (cash 36450.72, WLD 132 x 109 = 14388.00, NLCO 60 x 54 = 3240.00, ACME 10 x 270 / 1.14 = 2368.42, BTC 0.1 x 71000 = 7100.00, home 420000.00; less mortgage 259000.00 and card 150.00). On 2026-09-30 it is 228607.98. 228607.98 - 224397.14 = 4210.84."
+    },
+    {
+      "id": "q22_dividends_this_year",
+      "question": "How much dividend did I receive this year?",
+      "tool": "income.py",
+      "args": [
+        "--as-of",
+        "{as_of}",
+        "--db",
+        "{db}"
+      ],
+      "path": "totals.dividends",
+      "expected": "45.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "The ledger holds one dividend: 45.00 from NL Company on 2026-06-15, in EUR."
+    },
+    {
+      "id": "q23_investments_for_the_tax_year",
+      "question": "What were my investments worth at the end of the period, for my tax adviser?",
+      "tool": "tax_year_pack.py",
+      "args": [
+        "--year",
+        "2026",
+        "--as-of",
+        "{as_of}",
+        "--db",
+        "{db}"
+      ],
+      "path": "values.end.groups.investments.total",
+      "expected": "28432.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "WLD 136 x 112.00 = 15232.00, NLCO 60 x 55.00 = 3300.00, ACME 10 x 280 USD / 1.12 = 2500.00, BTC 0.1 x 74000 = 7400.00. Sum = 28432.00."
+    },
+    {
+      "id": "q24_left_to_go_for_the_goal",
+      "question": "How much is still missing for my financial-independence goal?",
+      "tool": "goals_targets.py",
+      "args": [
+        "goal",
+        "progress",
+        "--as-of",
+        "{as_of}",
+        "--db",
+        "{db}"
+      ],
+      "path": "goals.name=Financial independence.remaining",
+      "expected": "971568.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "The goal is 1000000.00. Invested assets are the four positions, 28432.00 (cash, the home and the mortgage do not count as invested). 1000000.00 - 28432.00 = 971568.00."
+    },
+    {
+      "id": "q25_largest_blind_spot",
+      "question": "What am I missing? What is my largest blind spot?",
+      "tool": "health_check.py",
+      "args": [
+        "--as-of",
+        "{as_of}",
+        "--db",
+        "{db}"
+      ],
+      "path": "findings.0.euro",
+      "expected": "28381.20",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Idle cash beyond the cash target: the cash_months target is 6 months with no max. Liquid cash = Checking 14106.64 + Savings 22700.00 = 36806.64 (q07); average monthly spending = 1404.24 (q08). 36806.64 - 6 x 1404.24 = 36806.64 - 8425.44 = 28381.20. The other findings are smaller: recurring charges 12 x (1100.00 + 13.99 + 29.00) = 13715.88 a year; uncategorised spending Jan-Sep = 9 x 1142.99 + groceries 1646.00 + dining 621.75 = 12554.66; held by more than one route = Acme 2500.00 + 1523.20 (0.10 x WLD 15232.00) + NLCO 3300.00 + 304.64 (0.02 x 15232.00) = 7627.84; the largest excess over the 10% position limit is Rest of US 0.58 x 15232.00 = 8834.56 - 0.10 x 28432.00 = 5991.36; fees 9 x 1.00 + 2.00 + 2.00 = 13.00."
+    },
+    {
+      "id": "q26_what_matters_today",
+      "question": "What matters today?",
+      "tool": "today.py",
+      "args": [
+        "--as-of",
+        "{as_of}",
+        "--db",
+        "{db}"
+      ],
+      "path": "items.0.euro",
+      "expected": "28381.20",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "The demo ledger has no stored Radar runs and no date within 14 days of 2026-09-30 (the first is the Home valuation review on 2027-07-01, a year after the 2026-06-30 valuation), so the 'now' group is empty. With the default 5% move threshold no price moved enough (BTC 71000 -> 74000 = +4.2%, ACME 270 -> 280 = +3.7%, WLD 109 -> 112 = +2.8%, NLCO 54 -> 55 = +1.9%). The first line is then the largest health_check finding: idle cash 36806.64 - 6 x 1404.24 = 28381.20 (q25)."
+    },
+    {
+      "id": "q27_largest_price_move_today",
+      "question": "Which price move on what I hold mattered most in euros (moves of 3% or more)?",
+      "tool": "today.py",
+      "args": [
+        "--as-of",
+        "{as_of}",
+        "--move-pct",
+        "3",
+        "--db",
+        "{db}"
+      ],
+      "path": "items.kind=move.euro",
+      "expected": "300.00",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Newest prices are from 2026-09-30, the previous ones from 2026-08-31. BTC 71000.00 -> 74000.00 = +4.23%; holding 0.1 x 74000.00 = 7400.00; price effect 7400.00 x (74000 - 71000) / 74000 = 300.00. ACME 270.00 -> 280.00 USD = +3.70%; holding 10 x 280 / 1.12 = 2500.00; effect 2500.00 x 10 / 280 = 89.29. WLD +2.75% and NLCO +1.85% are below 3%. Lines with a euro amount are ranked largest first, so the first move line is BTC with 300.00."
+    },
+    {
+      "id": "q28_year_change",
+      "question": "How much did my net worth change this year so far?",
+      "tool": "year_review.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--year",
+        "2026",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "net_worth.change",
+      "expected": "34607.98",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "The year review measures from the end of 2025-12-31 to 2026-09-30. On 2025-12-31: Checking 5000.00 + Savings 20000.00 opening balances, Brokerage cash 15000 - 10000 - 5000 = 0.00, crypto cash 6000 - 6000 = 0.00; WLD 100 x 100.00 = 10000.00; NLCO 100 x 50.00 = 5000.00; BTC 0.1 x 60000 = 6000.00; Home 410000.00; mortgage 262000.00. Net worth = 25000 + 10000 + 5000 + 6000 + 410000 - 262000 = 194000.00. On 2026-09-30 it is 228607.98 (q01). Change = 228607.98 - 194000.00 = 34607.98."
+    },
+    {
+      "id": "q29_year_spending",
+      "question": "What did I spend this year so far, according to the year review?",
+      "tool": "year_review.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--year",
+        "2026",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "cash_flow.spending",
+      "expected": "12554.66",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "January to September 2026, the same definition as tools/cashflow.py: fixed costs 9 x (rent 1100.00 + StreamCo 13.99 + GymFit 29.00 = 1142.99) = 10286.91; groceries 182.40+175.10+190.25+168.90+201.35+177.80+185.60+193.15+171.45 = 1646.00; dining on the card 64.00+88.50+42.00+120.75+95.20+150.00+61.30 = 621.75. Transfers to savings and the broker and the card bill payments are not spending. 10286.91 + 1646.00 + 621.75 = 12554.66 (equal to q10)."
+    },
+    {
+      "id": "q30_region_north_america",
+      "question": "What share of my portfolio is in North America, looking inside my ETF?",
+      "tool": "allocation.py",
+      "args": [
+        "weights",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}",
+        "--look-through"
+      ],
+      "path": "by.region.bucket=north_america.share_of_portfolio",
+      "expected": "0.4522",
+      "tolerance": "0.0001",
+      "unit": "fraction",
+      "explanation": "North America = ACME held directly 2500.00 (q05) + ACME inside WLD 10% x 15232.00 = 1523.20 + 'Rest of US' inside WLD 58% x 15232.00 = 8834.56, together 12857.76. Portfolio (positions only) = 28432.00 (q14). 12857.76 / 28432.00 = 0.45222, so 0.4522. The fund's 'EU' and 'ASIA' lines are not countries and stay unmapped; bitcoin has no country."
+    },
+    {
+      "id": "q31_new_money_etf_share_after",
+      "question": "If I put 1,000 euros of new money toward my targets, what share of my portfolio would ETFs be afterwards?",
+      "tool": "drift.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}",
+        "--new-money",
+        "1000"
+      ],
+      "path": "new_money.buckets.bucket=etf.share_after",
+      "expected": "0.5515",
+      "tolerance": "0.0001",
+      "unit": "fraction",
+      "explanation": "The only asset-class target is etf 60% (seed). Portfolio 28432.00 + 1000.00 = 29432.00; at target ETF would be 0.60 x 29432.00 = 17659.20, held 15232.00, shortfall 2427.20, more than the deposit, so all 1000.00 goes to ETF. ETF after = 16232.00; 16232.00 / 29432.00 = 0.55151, so 0.5515."
+    },
+    {
+      "id": "q32_mix_loss_equities_down_30",
+      "question": "If equities fell 30%, what would a 70% equity, 20% bond, 10% cash mix of my financial assets lose?",
+      "tool": "stress_test.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}",
+        "--scenario",
+        "equities_down_30",
+        "--mix",
+        "asset_class:equity=0.7,bond=0.2,cash=0.1"
+      ],
+      "path": "hypothetical.loss",
+      "expected": "13895.55",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Financial basis = positions 28432.00 + cash in asset accounts 14106.64 + 22700.00 + 930.64 = 66169.28. Equity 70% = 46318.496 -> 46318.50, bond 20% = 13233.86, cash 10% = 6616.93; together one cent over 66169.28, taken off the largest part, so equity 46318.49. Equity falls 30%: 46318.49 x 0.70 = 32422.943 -> 32422.94, a loss of 13895.55. Bond and cash are not shocked in this scenario."
+    },
+    {
+      "id": "q33_exposure_us",
+      "question": "How much of what I have invested is in US companies, counting what sits inside my ETF?",
+      "tool": "allocation.py",
+      "args": [
+        "exposure",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}",
+        "--country",
+        "US"
+      ],
+      "path": "exposure.portfolio.value",
+      "expected": "12857.76",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Held directly: ACME 10 x 280 USD / 1.12 = 2500.00. Inside WLD (136 x 112 = 15232.00): Acme Corp 0.10 and 'Rest of US' 0.58, both country US: 15232.00 x 0.68 = 10357.76. NLCO is NL, Bitcoin has no country, the other WLD lines are 'EU' and 'ASIA'. Total 2500.00 + 10357.76 = 12857.76."
+    },
+    {
+      "id": "q34_ladder_after_known_outflows",
+      "question": "If my income stopped, how much of the cash I can use right now would be left after the outflows the ledger already knows for the next 12 months?",
+      "tool": "cashflow.py",
+      "args": [
+        "ladder",
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "available_now_after_known_outflows",
+      "expected": "10429.46",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Available now: Checking 14106.64 + Savings 22700.00 = 36806.64, minus 61.30 owed on the card = 36745.34. Known outflows October 2026 to September 2027: recurring rent 1100.00 + GymFit 29.00 + StreamCo 13.99 = 1142.99 a month, plus the mortgage payment 1050.00 (ends 2051) = 2192.99 a month, x 12 = 26315.88. Left: 36745.34 - 26315.88 = 10429.46. Groceries and other irregular spending are not known outflows."
+    },
+    {
+      "id": "q35_statement_assets_not_estimated",
+      "question": "On my financial statement, how much of my assets does not rest on an estimate?",
+      "tool": "financial_statement.py",
+      "args": [
+        "--db",
+        "{db}",
+        "--as-of",
+        "{as_of}"
+      ],
+      "path": "assets_not_resting_on_an_estimate",
+      "expected": "66169.28",
+      "tolerance": "0.005",
+      "unit": "EUR",
+      "explanation": "Assets 486169.28 (see q02). The home, 420000.00, is valued by the owner's own estimate (method user_estimate in the seed). The rest: cash 14106.64 + 22700.00 + 930.64 and positions 15232.00 + 2500.00 + 3300.00 + 7400.00 = 66169.28."
+    }
+  ]
+}

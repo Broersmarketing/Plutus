@@ -1,0 +1,28 @@
+# secrets
+.env
+credentials.json
+token.json
+lightyear_token.json
+*.key
+# personal financial data: never commit
+data/
+memory/
+evals/real/
+outputs/
+# disposable
+.tmp/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# generated launchd files for the daily job (tools/schedule.py generate): they hold absolute paths
+scripts/
+# the owner's own working notes and design-tool files
+docs-private/
+.impeccable/
+.venv-train/
+local_cfo/models/
+local_cfo/training/data/
+local_cfo/training/data_small/

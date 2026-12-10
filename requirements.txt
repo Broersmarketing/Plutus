@@ -1,0 +1,17 @@
+# Runtime
+openpyxl>=3.1
+numpy>=1.26
+reportlab>=4.0
+python-dotenv>=1.0
+requests>=2.31
+# The online copy of the ledger (tools/cloud_ledger.py, the hosted app): AES-256-GCM
+cryptography>=42
+# Google Sheets export (optional; only needed for tools/export_dashboard.py --target google)
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2
+# Claude as the chat model (optional; only needed with CHAT_BACKEND=claude)
+anthropic>=1.15
+# PDF pages in the research step (optional; without it a PDF factsheet cannot be quoted)
+pypdf>=5.0
+# Dev
+pytest>=8.0

@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
+<title>Plutus</title>
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #0b1530; --ground-2: #0f1b3c; --plate: #0a1229;
+  --ink: #f2efe6; --ink-2: #b9c0d4; --ink-3: #8f9bb8;
+  --rule: #24345c; --rule-strong: #3f547f; --note: #e8a13a; --alert: #ff6b6b; --alert-ink: #ffb3b3;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f5f6f8; --ground-2: #eceef3; --plate: #fbfcfd;
+  --ink: #101a33; --ink-2: #3d4763; --ink-3: #5c6680;
+  --rule: #d3d8e3; --rule-strong: #9aa5bd; --note: #8f5200; --alert: #c92a2a; --alert-ink: #9c1f1f;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 0.9375rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--note); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 2rem; }
+.shell { display: grid; grid-template-columns: 15rem 1fr; min-height: 100vh; }
+aside.side { border-right: 1px solid var(--rule); padding: 1.5rem 1rem; position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.25rem; }
+.mark { font: italic 400 1.5rem/1 var(--serif); padding: 0 0.6rem 1.25rem; }
+nav { display: flex; flex-direction: column; gap: 0.1rem; flex: 1; }
+nav .group { font: 600 0.625rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); padding: 1.1rem 0.6rem 0.4rem; }
+nav button { font: 400 0.9375rem/1.2 var(--sans); color: var(--ink-2); background: none; border: 0; border-left: 2px solid transparent; padding: 0.5rem 0.6rem; cursor: pointer; text-align: left; border-radius: 0 2px 2px 0; }
+nav button[aria-current="page"] { color: var(--ink); border-left-color: var(--note); background: var(--ground-2); }
+nav button:hover { color: var(--ink); }
+.tool { font: 600 0.6875rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); background: none; border: 1px solid var(--rule-strong); padding: 0.55rem 0.7rem; cursor: pointer; border-radius: 2px; align-self: flex-start; margin: 0.75rem 0.6rem 0; }
+.tool:hover { color: var(--ink); }
+main { padding: 2.5rem 0 5rem; min-width: 0; }
+.home { max-width: 46rem; margin: 0 auto; }
+.hello { font: 400 2.5rem/1.1 var(--serif); font-style: italic; margin: 1.5rem 0 0.4rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; }
+.chip { font: inherit; font-size: 0.875rem; color: var(--ink-2); background: none; border: 1px solid var(--rule-strong); border-radius: 999px; padding: 0.45rem 0.9rem; cursor: pointer; }
+.chip:hover { color: var(--ink); border-color: var(--note); }
+.composer { display: flex; align-items: flex-end; gap: 0.5rem; margin-top: 1.5rem; padding: 0.55rem 0.55rem 0.55rem 1rem; background: var(--plate); border: 1px solid var(--rule-strong); border-radius: 1.5rem; }
+.composer:focus-within { border-color: var(--note); }
+.composer textarea { flex: 1; max-width: none; margin: 0; padding: 0.45rem 0; border: 0; background: none; resize: none; font-size: 1.0625rem; line-height: 1.45; min-height: 1.45em; outline: none; }
+.composer .send { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; background: var(--ink); color: var(--ground); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.composer .send:hover { background: var(--note); }
+.chips { justify-content: flex-start; }
+@media (max-width: 52rem) { .shell { grid-template-columns: 1fr; } aside.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); flex-direction: row; flex-wrap: wrap; align-items: center; padding: 0.75rem 1rem; }
+  nav { flex-direction: row; flex-wrap: wrap; } nav .group { display: none; } nav button { border-left: 0; border-bottom: 2px solid transparent; } nav button[aria-current="page"] { border-bottom-color: var(--note); } .mark { padding: 0 0.6rem 0 0; } .tool { margin: 0; } }
+.cap { font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--note); }
+h1 { font: 400 2.25rem/1.1 var(--serif); font-style: italic; margin-bottom: 0.4rem; }
+h2 { font: 600 0.8125rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; margin: 2.25rem 0 0.75rem; }
+.lead { color: var(--ink-2); max-width: 46rem; margin-bottom: 1.5rem; }
+.muted { color: var(--ink-3); } .small { font-size: 0.8125rem; }
+.num { font-variant-numeric: tabular-nums; }
+.fig { font: 600 2.75rem/1.05 var(--sans); letter-spacing: -0.02em; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 600 0.6875rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3);
+  padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule-strong); }
+td { padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.r, th.r { text-align: right; padding-right: 1.25rem; }
+td.r:last-child, th.r:last-child { padding-right: 0; }
+.name { font-family: var(--serif); font-style: italic; font-size: 1.0625em; }
+.scroll { overflow-x: auto; }
+form.row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; margin-top: 1rem; padding: 1rem; background: var(--ground-2); border: 1px solid var(--rule); }
+label { display: grid; gap: 0.3rem; font-size: 0.75rem; color: var(--ink-3); letter-spacing: 0.04em; }
+input, select { font: inherit; color: var(--ink); background: var(--plate); border: 1px solid var(--rule-strong); padding: 0.5rem 0.6rem;
+  border-radius: 2px; min-width: 9rem; }
+input.short { min-width: 6rem; width: 7rem; }
+button.go { font: 600 0.8125rem/1 var(--sans); color: var(--ground); background: var(--ink); border: 0; padding: 0.7rem 1rem; cursor: pointer; border-radius: 2px; }
+button.link { background: none; border: 0; color: var(--ink-3); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 0.2em; padding: 0; }
+button.link:hover { color: var(--alert-ink); }
+ol.steps { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+ol.steps li { display: grid; grid-template-columns: 1.75rem 1fr auto; gap: 0.75rem; padding: 0.8rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+textarea { font: inherit; color: var(--ink); background: var(--plate); border: 1px solid var(--rule-strong); padding: 0.7rem 0.8rem; border-radius: 2px; width: 100%; max-width: 40rem; resize: vertical; display: block; margin-bottom: 0.75rem; }
+.turn { border-left: 2px solid var(--rule-strong); padding: 0.1rem 0 0.1rem 1rem; margin-bottom: 1.25rem; max-width: 44rem; }
+.turn .said { font-family: var(--serif); font-style: italic; font-size: 1.0625rem; margin: 0.15rem 0; }
+.answer { white-space: pre-wrap; max-width: 46rem; }
+.turn .said { white-space: pre-wrap; }
+.md { max-width: 46rem; } .md p { margin: 0 0 0.75rem; } .md p:last-child { margin-bottom: 0.4rem; }
+.md .md-h { font: 600 0.8125rem/1.2 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); margin: 1.1rem 0 0.45rem; }
+.md ul, .md ol { margin: 0 0 0.75rem; padding-left: 1.2rem; } .md li { margin: 0.2rem 0; }
+.md table { margin: 0.25rem 0 0.9rem; } .md td, .md th { padding-right: 1rem; }
+.md code { font: 0.85em ui-monospace, "SF Mono", Menlo, monospace; background: var(--ground-2); padding: 0 0.25rem; border-radius: 2px; }
+.md a { color: var(--note); } .md blockquote { margin: 0 0 0.75rem; padding-left: 0.9rem; border-left: 2px solid var(--rule-strong); color: var(--ink-2); }
+.card { overflow-wrap: anywhere; border: 1px solid var(--rule-strong); background: var(--ground-2); padding: 0.9rem 1rem; margin: 0.75rem 0; max-width: 44rem; border-radius: 2px; }
+.card ul { margin: 0.5rem 0 0.75rem; padding-left: 1.1rem; } .card .cap { margin-bottom: 0.35rem; } .card textarea { margin: 0.5rem 0; }
+.convbar { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: baseline; margin: 0.5rem 0 1.25rem; }
+.convbar .cap { flex: 1 1 auto; } .convs .conv { text-align: left; color: var(--ink); text-decoration: none; }
+.convs .conv:hover { text-decoration: underline; color: var(--ink); } .stage { font-style: italic; }
+.choices { display: grid; gap: 0.6rem; max-width: 30rem; margin: 1.25rem 0; }
+.choice { text-align: left; font: inherit; color: var(--ink); background: var(--ground-2); border: 1px solid var(--rule-strong); padding: 0.85rem 1rem; cursor: pointer; border-radius: 2px; }
+.choice:hover, .choice.on { border-color: var(--note); }
+.dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 1.5px solid var(--ink-3); display: inline-block; }
+.dot.done { background: var(--ink); border-color: var(--ink); }
+.open { color: var(--note); font-size: 0.8125rem; }
+.bar { height: 6px; background: var(--rule); position: relative; min-width: 8rem; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+.bar i.over { background: var(--alert); }
+.note { border-left: 2px solid var(--note); padding: 0.5rem 0 0.5rem 1rem; color: var(--ink-2); max-width: 46rem; margin: 1rem 0; }
+.error { border-left-color: var(--alert); color: var(--alert-ink); }
+dialog { background: var(--plate); color: var(--ink); border: 1px solid var(--rule-strong); padding: 1.5rem; max-width: 30rem; border-radius: 2px; }
+dialog::backdrop { background: rgba(5, 10, 25, .6); }
+dialog p { margin-bottom: 1rem; }
+.actions { display: flex; gap: 1rem; justify-content: flex-end; align-items: center; }
+iframe { width: 100%; height: 82vh; border: 1px solid var(--rule); background: var(--ground); }
+.seg { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.25rem 0 1rem; }
+.seg button { font: 600 0.6875rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); background: none; border: 1px solid var(--rule-strong); padding: 0.5rem 0.7rem; cursor: pointer; border-radius: 2px; }
+.seg button:hover { color: var(--ink); border-color: var(--note); }
+.seg button[aria-pressed="true"] { background: var(--note); border-color: var(--note); color: var(--ground); }
+.tag { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--note); border: 1px solid currentColor; border-radius: 2px; padding: 0.05rem 0.35rem; margin-left: 0.4rem; white-space: nowrap; }
+.item { border-bottom: 1px solid var(--rule); padding: 0.9rem 0; max-width: 46rem; }
+.item ul { margin: 0.4rem 0 0.5rem; padding-left: 1.1rem; }
+.item li { margin: 0.15rem 0; }
+.acts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 0.4rem; }
+button.act { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 0.8125rem; color: var(--note); text-decoration: underline; text-underline-offset: 0.2em; }
+button.act:hover { color: var(--ink); }
+pre.file { font: 0.8125rem/1.45 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink); background: var(--plate); border: 1px solid var(--rule); padding: 0.9rem 1rem; overflow: auto; max-height: 26rem; white-space: pre; margin: 0.75rem 0; }
+@media (max-width: 40rem) { .fig { font-size: 2rem; } h1 { font-size: 1.75rem; } input { min-width: 0; width: 100%; } form.row label { flex: 1 1 100%; } }
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <span class="mark">Plutus</span>
+  <nav id="nav" aria-label="Sections"></nav>
+  <button class="tool" id="theme" type="button">Light</button>
+  <button class="tool" id="signout" type="button" hidden>Sign out</button>
+</aside>
+<main><div class="wrap" id="view" aria-live="polite"></div></main>
+</div>
+<dialog id="confirm"><p class="cap">Check before it is stored</p><p id="confirm-text"></p>
+  <div class="actions"><button class="link" id="confirm-no" type="button">Cancel</button><button class="go" id="confirm-yes" type="button">Store it</button></div></dialog>
+<script>
+"use strict";
+const TOKEN = "__APP_TOKEN__";
+const HOSTED = "__APP_HOSTED__" === "yes";      // the app on a server behind a password, not on this Mac
+const HERE = HOSTED ? "in your private online copy" : "on this Mac";
+const $ = (s, r = document) => r.querySelector(s);
+function H(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+}
+let STATE = null, CLEAN = null, PAGE = "start", CUR = "EUR", WELCOME = { step: 0, answers: {}, words: {}, log: [], missing: null }, GREETED = false, TALK = [], RADARS = null;
+let PENDING_Q = "", INBOX = "new", RT = { slug: "", values: {}, name: "", preview: null }, ADD = "account";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const money = v => v === null || v === undefined || v === "" ? "n/a" : new Intl.NumberFormat("en-IE", { style: "currency", currency: CUR }).format(Number(v));
+const pct = v => v === null || v === undefined ? "" : (Number(v) * 100).toFixed(1).replace(/\.0$/, "") + "%";
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fdate = d => { if (!d) return ""; const [y, m, dd] = d.split("-"); return `${Number(dd)} ${MONTHS[m - 1]} ${y}`; };
+const nice = s => String(s || "").replace(/_/g, " ");
+
+async function api(path, body) {
+  const res = await fetch(path, { method: body ? "POST" : "GET", headers: { "X-App-Token": TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  return res.json();
+}
+async function loadRadars() { if (RADARS === 0) return; RADARS = 0; const r = await api("/api/radars?status=" + encodeURIComponent(INBOX)); RADARS = r; render(); }
+let CLEAN_LOADING = false;
+async function loadClean() { if (CLEAN_LOADING) return; CLEAN_LOADING = true; CLEAN = null; const c = await api("/api/cleanup"); CLEAN_LOADING = false; CLEAN = c; render(); }
+async function load() { STATE = await api("/api/state"); if (STATE.net_worth && STATE.net_worth.base_currency) CUR = STATE.net_worth.base_currency;
+  if (STATE.first_run && !GREETED && PAGE === "start") { GREETED = true; PAGE = "welcome"; }      // first time: start with the questions
+  render(); }
+
+/* every change: ask the server what it would store, show that, and only then store it */
+function confirmThen(action, args, done, after) {
+  api("/api/action", { action, args, preview: true }).then(p => {
+    if (!p.ok) return notice(p.error, true);          // keeps what you typed
+    $("#confirm-text").textContent = "This will store: " + p.summary + ".";
+    const dlg = $("#confirm");
+    $("#confirm-yes").onclick = async () => { dlg.close(); const r = await api("/api/action", { action, args }); if (!r.ok) flash(r.error || "It could not be stored.", true); else { flash("Stored: " + r.summary + "."); if (done) done(); if (after) after(); await load(); } };
+    $("#confirm-no").onclick = () => dlg.close();
+    dlg.showModal();
+  });
+}
+let FLASH = null;
+function flash(text, bad) { FLASH = { text, bad }; render(); }
+function notice(text, bad) { const old = $("#notice"); if (old) old.remove(); $("#view").prepend(H("p", { id: "notice", class: "note" + (bad ? " error" : ""), role: "status", text })); window.scrollTo(0, 0); }
+function form(fields, label, onSubmit) {
+  const f = H("form", { class: "row" });
+  for (const fld of fields) {
+    let input;
+    if (fld.options) { input = H("select", { name: fld.name }); for (const o of fld.options) input.append(H("option", { value: o[0], text: o[1], selected: fld.value === o[0] ? "" : null })); }
+    else input = H("input", { name: fld.name, type: fld.type || "text", placeholder: fld.placeholder || null, class: fld.short ? "short" : null, inputmode: fld.decimal ? "decimal" : null, required: fld.required ? "" : null, value: fld.value || null, autocomplete: fld.noauto ? "off" : null, max: fld.max || null });
+    f.append(H("label", {}, fld.label, input));
+  }
+  f.append(H("button", { class: "go", type: "submit", text: label }));
+  f.addEventListener("submit", e => { e.preventDefault(); const v = {}; for (const el of f.elements) if (el.name) v[el.name] = el.value.trim(); onSubmit(v, () => f.reset()); });
+  return f;
+}
+const del = (label, action, args) => H("button", { class: "link", type: "button", text: "remove", "aria-label": "Remove " + label, onclick: () => confirmThen(action, args) });
+const na = (r, what) => H("p", { class: "note error", text: `${what} is not available: ${(r && r.error) || "the tool did not answer"}.` });
+
+/* ---------- the conversation (Claude) ---------- */
+let CONV = null, CONV_INFO = {}, CONVS = null, PROPS = {}, CLOSED = null;
+const chatMode = () => !!(STATE && STATE.chat && STATE.chat.conversations);
+const usd = v => v === null || v === undefined ? "" : (v < 0.01 ? "<$0.01" : "$" + Number(v).toFixed(2));
+const scrollEnd = () => window.scrollTo(0, document.body.scrollHeight);
+const TOOLS = { net_worth: "your net worth", net_worth_change: "what changed", cashflow_summary: "income and spending", cashflow_runway: "your cash", cashflow_recurring: "recurring charges", allocation: "your allocation", concentration: "your largest holdings", fund_overlap: "fund overlap", drift: "your targets", performance: "your investment results", investment_income: "dividends and interest", fees: "fees", budget_status: "your budgets", goal_progress: "your goals", upcoming_dates: "upcoming dates", data_quality: "how fresh the data is", health_check: "blind spots", today: "what matters today", targets_and_profile: "your targets and profile", stress_test: "a stress test", monte_carlo: "a simulation", propose_targets: "a proposal", propose_research: "a research proposal", read_research: "the research memo" };
+async function loadConvs() { if (CONVS === 0) return; CONVS = 0; const r = await api("/api/conversations"); CONVS = r.ok ? r.conversations : []; if (PAGE === "start") render(); }
+const busy = () => TALK.some(t => t.wait);
+async function openConv(id) { if (busy()) return notice("Wait until the answer is finished.", true); const r = await api("/api/conversation?id=" + encodeURIComponent(id)); if (!r.ok) return notice(r.error, true);
+  const c = r.conversation; CONV = c.id; CONV_INFO = { title: c.title, cost: c.cost_usd }; PROPS = c.proposals || {}; CLOSED = r.closed;
+  TALK = (c.turns || []).map(t => ({ q: t.q, a: t.answer || "", notice: t.data_notice, verified: t.verified, unverified: t.unverified || [], tools: t.tools || [], error: t.error, cost: t.cost_usd, props: (t.proposals || []).map(id => ({ id, ...(PROPS[id] || {}) })) }));
+  render(); scrollEnd(); }
+function newConv() { if (busy()) return notice("Wait until the answer is finished.", true); CONV = null; CONV_INFO = {}; PROPS = {}; CLOSED = null; TALK = []; CONVS = null; render(); window.scrollTo(0, 0); }
+async function removeConv(c) { if (!confirm(`Delete the conversation "${c.title}"? It cannot be brought back.`)) return;
+  const r = await api("/api/conversation/delete", { id: c.id }); if (!r.ok) return notice(r.error, true); if (CONV === c.id) newConv(); else { CONVS = null; render(); } }
+/* read the server's events as they come: progress, pieces of text, proposals, then the checked result */
+async function stream(turn, path, body) {
+  const paint = () => { if (PAGE !== "start") return; const live = $("#live"); if (!live) return render(); live.replaceChildren(...liveBody(turn)); };
+  try {
+    const res = await fetch(path, { method: "POST", headers: { "X-App-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok || !res.body) { const r = await res.json(); return { ok: false, error: r.error || "No answer." }; }
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", done = null;
+    for (;;) { const { value, done: end } = await reader.read(); if (end) break; buf += dec.decode(value, { stream: true });
+      let nl; while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl); buf = buf.slice(nl + 1); if (!line.trim()) continue;
+        const ev = JSON.parse(line); if (ev.event === "done") done = ev.value; else onEvent(turn, ev); paint(); } }
+    return done || { ok: false, error: "The answer stopped before it was finished." };
+  } catch (e) { return { ok: false, error: "The app did not answer. Is it still running?" }; }
+}
+function onEvent(turn, ev) {
+  if (ev.event !== "note") turn.noting = false;
+  if (ev.event === "text") { turn.a += ev.value; turn.stage = "Writing…"; }
+  else if (ev.event === "tool") { const said = turn.a.trim(); turn.a = ""; if (said) turn.note = said;   // the model's own line before a lookup
+    turn.stage = turn.note ? (turn.note.length > 240 ? turn.note.slice(0, 239) + "…" : turn.note) + " (looking up " + (TOOLS[ev.value] || nice(ev.value)) + ")" : "Looking up " + (TOOLS[ev.value] || nice(ev.value)) + "…"; }
+  else if (ev.event === "note") { turn.note = (turn.note && turn.noting ? turn.note : "") + ev.value; turn.noting = true; turn.stage = turn.note.length > 240 ? turn.note.slice(0, 239) + "…" : turn.note; }
+  else if (ev.event === "retry") { turn.a = ""; turn.stage = "Checking the numbers again…"; }
+  else if (ev.event === "thinking") { if (!turn.a && !turn.note) turn.stage = turn.stage.startsWith("Looking") ? "Reading the result…" : "Thinking…"; }
+  else if (ev.event === "stage") { turn.a = ""; turn.note = ""; turn.stage = ev.value; }
+  else if (ev.event === "proposal") { (turn.props = turn.props || []).push(ev.value); PROPS[ev.value.id] = { ...ev.value, status: "open" }; }
+}
+function finish(turn, r) {
+  if (!r) r = { ok: false, error: "No answer." };
+  if (r.conversation) { CONV = r.conversation; if (r.title) CONV_INFO.title = r.title; if (r.conversation_cost_usd != null) CONV_INFO.cost = r.conversation_cost_usd; }
+  if (r.closed) CLOSED = r.error;
+  if (r.proposals) turn.props = r.proposals;
+  if (!r.ok) { turn.error = r.error || "No answer."; return; }
+  Object.assign(turn, { a: r.answer || "", notice: r.data_notice, verified: r.verified, unverified: r.unverified_numbers || [], tools: r.tools || [], follow: r.follow_ups || [], cost: r.cost_usd });
+}
+const answerNode = text => chatMode() ? md(text) : H("p", { class: "answer", text });
+const liveBody = t => [t.a ? answerNode(t.a) : null, ...(t.props || []).map(card), H("p", { class: "muted small stage", text: t.stage })];
+const band = r => r.dimension === "cash_months" ? ["target", "min", "max"].filter(k => r[k] != null).map(k => `${k} ${r[k]} months`).join(", ")
+  : ["target", "min", "max"].filter(k => r[k] != null).map(k => `${k} ${pct(r[k])}`).join(", ");
+function card(p) {
+  const st = (PROPS[p.id] || p).status || "open";
+  const later = H("p", { class: "muted small", text: "You can act on this when the answer is finished." });
+  if (st === "withdrawn") return H("div", { class: "card" }, H("p", { class: "cap", text: p.kind === "targets" ? "Proposed targets" : "Proposed research" }),
+    H("p", { class: "muted small", text: "Withdrawn: the answer it belonged to did not finish, so it cannot be used. Ask again." }));
+  if (p.kind === "targets") return H("div", { class: "card" }, H("p", { class: "cap", text: "Proposed targets" }), p.reason ? H("p", { class: "small", text: p.reason }) : null,
+    H("ul", {}, ...(p.rows || []).map(r => H("li", { text: `${nice(r.dimension)} · ${r.bucket === "*" ? "every one" : r.bucket}: ${band(r)}` }))),
+    st === "open" && busy() ? later : st === "open" ? H("button", { class: "go", type: "button", text: "Review and store", onclick: () => confirmThen("targets_batch", { conversation: CONV, proposal: p.id }, null, () => { PROPS[p.id] = { ...(PROPS[p.id] || p), status: "stored" }; }) })
+      : H("p", { class: "muted small", text: st === "stored" ? "Stored." : "Not stored (" + st + ")." }));
+  if (p.kind === "research") {
+    const q = H("textarea", { rows: 3, maxlength: 500, "aria-label": "Research question" }); q.value = p.question || "";
+    const names = (p.names || []).length ? "Named with it: " + p.names.join(", ") + "." : "No holdings are named with it.";
+    const res = (PROPS[p.id] || {}).research;
+    return H("div", { class: "card" }, H("p", { class: "cap", text: "Proposed research" }),
+      st === "open" && busy() ? [H("p", { class: "small", text: (PROPS[p.id] || p).question || "" }), later] : st === "open" ? [q, H("p", { class: "muted small", text: names + " Only this text goes to a separate Claude session with web search; it does not see your ledger. A run costs roughly tens of cents." }),
+          H("div", { class: "acts" }, H("button", { class: "go", type: "button", text: "Run research", onclick: () => runResearch(p, q.value) }), H("button", { class: "link", type: "button", text: "Skip", onclick: () => skipResearch(p) }))]
+        : [H("p", { class: "small", text: (PROPS[p.id] || p).question || "" }), H("p", { class: "muted small", text: st === "running" ? "Running…" : st === "done" ? `Done: ${res && res.quotes != null ? res.quotes + (res.quotes === 1 ? " quotation" : " quotations") + " checked against the saved sources" : "memo checked"}` + (res && res.folder ? `; saved in ${res.folder}` : "") + "." : st === "skipped" ? "Skipped." : "Did not pass: " + ((res && res.error) || st) + "." })]);
+  }
+  return null;
+}
+async function runResearch(p, question) {
+  if (TALK.some(t => t.wait)) return;
+  PROPS[p.id] = { ...(PROPS[p.id] || p), status: "running", question: question.trim() };
+  const turn = { q: "Research: " + question.trim(), wait: true, stage: "Starting the research…", a: "", props: [] }; TALK.push(turn); render(); scrollEnd();
+  const r = await stream(turn, "/api/research", { conversation: CONV, proposal: p.id, question, stream: true });
+  if (r && r.research) PROPS[p.id] = { ...PROPS[p.id], status: r.research.ok ? "done" : "failed", research: r.research };
+  else PROPS[p.id] = { ...PROPS[p.id], status: "open" };
+  finish(turn, r); turn.wait = false; CONVS = null; if (PAGE === "start") { render(); scrollEnd(); }
+}
+async function skipResearch(p) { const r = await api("/api/research", { conversation: CONV, proposal: p.id, skip: true }); if (!r.ok) return notice(r.error, true); PROPS[p.id] = { ...(PROPS[p.id] || p), status: "skipped" }; render(); }
+/* a small, safe markdown: every piece of text is set as text, never parsed as HTML */
+function inline(s) {
+  const out = [], re = /\*\*([^*\n]+)\*\*|`([^`\n]+)`|\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)|\*([^*\s][^*\n]*?)\*/g; let last = 0, m;
+  while ((m = re.exec(s))) { if (m.index > last) out.push(s.slice(last, m.index));
+    if (m[1] !== undefined) out.push(H("b", { text: m[1] })); else if (m[2] !== undefined) out.push(H("code", { text: m[2] }));
+    else if (m[3] !== undefined) out.push(H("a", { href: m[4], target: "_blank", rel: "noopener noreferrer", text: m[3] })); else out.push(H("i", { text: m[5] }));
+    last = re.lastIndex; }
+  if (last < s.length) out.push(s.slice(last)); return out;
+}
+function md(src) {
+  const lines = String(src || "").replace(/\r/g, "").split("\n"), out = []; let i = 0;
+  const isRow = l => /^\s*\|.*\|\s*$/.test(l || ""), isSep = l => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l || "");
+  const bullet = /^\s*[-*•]\s+/, numbered = /^\s*\d+[.)]\s+/, heading = /^(#{1,4})\s+(.*)$/;
+  const starts = (l, n) => heading.test(l) || (isRow(l) && isSep(n)) || bullet.test(l) || numbered.test(l) || /^\s*>/.test(l);
+  const cells = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+  while (i < lines.length) {
+    const l = lines[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if ((m = l.match(heading))) { out.push(H("h3", { class: "md-h" }, inline(m[2]))); i++; continue; }
+    if (isRow(l) && isSep(lines[i + 1])) { const head = cells(l); i += 2; const body = [];
+      while (i < lines.length && isRow(lines[i])) { body.push(cells(lines[i])); i++; }
+      out.push(H("div", { class: "scroll" }, H("table", {}, H("thead", {}, H("tr", {}, ...head.map(c => H("th", {}, inline(c))))),
+        H("tbody", {}, ...body.map(r => H("tr", {}, ...r.map(c => H("td", {}, inline(c))))))))); continue; }
+    if (bullet.test(l) || numbered.test(l)) { const kind = bullet.test(l) ? bullet : numbered, list = H(kind === bullet ? "ul" : "ol", { class: "md-list" });
+      while (i < lines.length && kind.test(lines[i])) { list.append(H("li", {}, inline(lines[i].replace(kind, "")))); i++; } out.push(list); continue; }
+    if (/^\s*>/.test(l)) { const q = []; while (i < lines.length && /^\s*>/.test(lines[i])) { q.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+      out.push(H("blockquote", {}, ...q.flatMap((t, k) => k ? [H("br"), ...inline(t)] : inline(t)))); continue; }
+    const p = H("p", {}); let first = true;
+    do { if (!first) p.append(H("br")); p.append(...inline(lines[i])); first = false; i++; } while (i < lines.length && lines[i].trim() && !starts(lines[i], lines[i + 1]));
+    out.push(p);
+  }
+  return H("div", { class: "md" }, ...out);
+}
+
+const PAGES = {
+  start: ["Home", () => {
+    const nw = STATE.net_worth, hour = new Date().getHours(), who = STATE.chat || {}, talk = chatMode();
+    const out = [];
+    if (talk && CONV) out.push(H("div", { class: "convbar" }, H("p", { class: "cap", text: CONV_INFO.title || "Conversation" }),
+      H("span", { class: "muted small", text: CONV_INFO.cost ? `about ${usd(CONV_INFO.cost)} so far (estimate)` : "" }),
+      H("button", { class: "link", type: "button", text: "New conversation", onclick: newConv })));
+    if (!TALK.length) {
+      out.push(H("p", { class: "hello", text: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening" }));
+      out.push(nw.ok ? H("p", { class: "muted" }, "Your net worth is ", H("b", { class: "num", style: "color:var(--ink)", text: money(nw.net_worth) }), ` on ${fdate(nw.as_of)}.` + (nw.complete ? "" : " Some holdings could not be valued and are left out."))
+        : H("p", { class: "muted", text: "What would you like to know?" }));
+    }
+    const box = H("textarea", { rows: 1, placeholder: talk ? (TALK.length ? "Reply…" : "Ask anything about your money, or start a conversation about your investments…") : "Ask anything about your money…", "aria-label": "Your question", maxlength: talk ? 4000 : 600 });
+    const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 260) + "px"; };
+    box.addEventListener("input", grow);
+    const send = async text => { const q = (text || box.value).trim(); if (!q || TALK.some(t => t.wait)) return;
+      const turn = { q, wait: true, stage: "Thinking…", a: "", props: [] }; TALK.push(turn); render(); scrollEnd();
+      const r = await stream(turn, "/api/ask", { question: q, stream: true, conversation: talk ? CONV || undefined : undefined });
+      finish(turn, r); turn.wait = false; CONVS = null; if (PAGE === "start") { render(); scrollEnd(); } };
+    box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+    if (PENDING_Q) { box.value = PENDING_Q; PENDING_Q = ""; setTimeout(() => { grow(); box.focus(); box.setSelectionRange(box.value.length, box.value.length); }, 0); }
+    const asked = new Set(TALK.map(t => t.q.toLowerCase().replace(/\?$/, "")));
+    const next = (t, i) => i !== TALK.length - 1 || t.wait || t.error ? null : (() => { const qs = (t.follow || []).filter(q => !asked.has(q.toLowerCase().replace(/\?$/, "")));
+      return qs.length ? H("div", { class: "chips", "aria-label": "Ask next" }, ...qs.map(q => H("button", { class: "chip", type: "button", text: q, onclick: () => send(q) }))) : null; })();
+    const checked = talk ? "Every number checked against the tool results, your own words or checked quotations. " : "Every number checked against the tool results. ";
+    const thread = TALK.map((t, i) => H("div", { class: "turn" }, H("p", { class: "said", text: t.q }),
+      t.wait ? H("div", { id: "live" }, ...liveBody(t)) : t.error ? H("div", {}, H("p", { class: "note error", text: t.error }), ...(t.props || []).map(card)) : H("div", {},
+        t.verified ? null : H("p", { class: "note error", text: "NOT VERIFIED: these numbers are in no tool result and may be made up: " + (t.unverified || []).join(", ") }),
+        t.notice ? H("p", { class: "note", text: t.notice }) : null,
+        answerNode(t.a), ...(t.props || []).map(card),
+        H("p", { class: "muted small", text: (t.verified ? checked : "") + "Looked up with: " + ((t.tools || []).map(x => TOOLS[x] || nice(x)).join(", ") || "nothing") + "." + (t.cost ? ` About ${usd(t.cost)} (estimate).` : "") }), next(t, i))));
+    const ask = CLOSED && CONV ? H("div", {}, H("p", { class: "note", text: "This conversation can be read but not continued: " + CLOSED }),
+        H("button", { class: "go", type: "button", text: "Start a new conversation", onclick: newConv }))
+      : H("div", { class: "composer" }, box, H("button", { class: "send", type: "button", "aria-label": "Ask", title: "Ask (Enter)", onclick: () => send() }, "↑"));
+    const SCOPES = { full: "full detail, account numbers masked", investments: "your holdings and their weights; no account or bank names and no transactions", totals: "totals only, no names" };
+    const foot = H("p", { class: "muted small", style: "margin:0.5rem 0.25rem 0", text: (who.leaves_this_mac
+      ? `Answered by ${who.model} through the Anthropic API: your questions and what the tools return (${SCOPES[who.scope] || who.scope}) go to Anthropic. ${HOSTED ? "The ledger itself is not sent." : "The ledger, your statements and your notes stay here."}` + (talk ? ` Conversations are saved ${HERE}.` : "")
+      : who.off ? "The chat is switched off in the hosted app: no model answers here and nothing goes to Anthropic. Ask in the app on the Mac."
+      : "Answered by a model on this Mac. Nothing leaves it.") + (who.off ? "" : " Enter to ask, Shift+Enter for a new line.") });
+    const ideas = talk ? ["How diversified is my portfolio?", "Help me choose a target mix for my investments", "Is any single holding too large?", "What would a 30% fall in equities do to me?", "How should I split new money each month?", "What is my net worth made of?"]
+      : ["What is my net worth made of?", "Why did my net worth change in the last month?", "How long would my cash last?", "Is any single holding too large?", "What did I receive in dividends?", "Which subscriptions am I paying?"];
+    if (!talk && (STATE.budgets.budgets || []).length) ideas.splice(2, 0, "How are my budgets doing?");
+    if (!talk && (STATE.goals.goals || []).length) ideas.splice(2, 0, "Am I on track for my goal?");
+    const chips = H("div", { class: "chips" }, ...ideas.slice(0, 6).map(t => H("button", { class: "chip", type: "button", text: t, onclick: () => send(t) })));
+    out.push(...thread, ask, foot, TALK.length ? null : chips);
+    const todo = STATE.steps.filter(x => !x.done), go = { goals: "goals", targets: "targets", budgets: "budgets", categories: "categories", fresh: "accounts", accounts: "accounts" };
+    if (!TALK.length) {
+      if (talk) { if (CONVS === null) loadConvs();
+        if (Array.isArray(CONVS) && CONVS.length) { out.push(H("h2", { text: "Earlier conversations" })); const ol = H("ol", { class: "steps convs" });
+          for (const c of CONVS.slice(0, 12)) ol.append(H("li", {}, H("span", { class: "dot done", "aria-hidden": "true" }),
+            H("div", {}, H("button", { class: "link conv", type: "button", text: c.title, onclick: () => openConv(c.id) }),
+              H("div", { class: "muted small", text: `${fdate((c.updated || "").slice(0, 10))} · ${c.turns} question${c.turns === 1 ? "" : "s"}` + (c.cost_usd ? ` · about ${usd(c.cost_usd)}` : "") })),
+            H("button", { class: "link", type: "button", text: "remove", "aria-label": "Remove conversation " + c.title, onclick: () => removeConv(c) })));
+          out.push(ol); } }
+      if (!(STATE.profile.profile || {}).interview_done) out.push(H("p", { class: "note", style: "margin-top:2.5rem" }, "I don't know your goals and limits yet. ", H("button", { class: "link", type: "button", text: "Tell me in a few questions", onclick: () => show("welcome") })));
+      if (todo.length) { out.push(H("h2", { text: "Worth doing" })); const ol = H("ol", { class: "steps" });
+        for (const x of todo) ol.append(H("li", {}, H("span", { class: "dot", "aria-hidden": "true" }), H("div", {}, H("div", { text: x.label }), H("div", { class: "muted small", text: x.detail || "" })), H("button", { class: "link open", type: "button", text: "open", onclick: () => show(go[x.key]) })));
+        out.push(ol); }
+      out.push(H("p", { class: "muted small", style: "margin-top:1.5rem", text: talk
+        ? "It remembers the conversation, looks figures up, checks every number and can run research on funds in a separate session without your ledger. It will not tell you to buy or sell, predict markets or calculate tax."
+        : "It looks figures up and every number is checked. It is weaker at judgement, does not remember the previous question, and will not tell you to buy or sell, predict markets or calculate tax." }));
+    }
+    return [H("div", { class: "home" }, ...out)];
+  }],
+  welcome: ["Welcome", () => {
+    const Q = [
+      { key: "main_reason", ask: "What are you mainly putting money aside for?", why: "So I measure your choices against what you actually want.", options: [["independence", "Not having to work one day"], ["home", "Buying a home"], ["buffer", "A safety buffer"], ["retirement", "My pension"], ["other", "Something else"]] },
+      { key: "goal", ask: "Is there an amount you are aiming for?", why: "A goal is an amount and, if you have one, a date. Skip it if you don't have a number in mind yet.", fields: [["goal_name", "Call it", "text", "House deposit"], ["goal_amount", "Amount", "decimal", "60000"], ["goal_date", "By (optional)", "date", ""]] },
+      { key: "saving", ask: "How much do you plan to set aside each month?", why: "Used to tell you what is safe to spend, and whether a goal is within reach.", fields: [["saving", "Per month", "decimal", "500"]] },
+      { key: "cash_months", ask: "How many months of spending do you want to keep in cash, at the least?", why: "I'll warn you when your cash drops below it, and tell you when far more than this sits idle.", options: [["3", "3 months"], ["6", "6 months"], ["12", "A year"]], custom: ["cash_months", "Another number of months"] },
+      { key: "investing_experience", ask: "How much experience do you have with investing?", why: "So I know how much to explain. It changes my wording, not your numbers.", options: [["new", "I'm new to it"], ["some", "A few years"], ["experienced", "I know my way around"]] },
+      { key: "reaction_to_a_fall", ask: "Your investments fall by a third in a year. What do you do?", why: "I store your answer as you gave it, and show it back to you when markets fall. I don't use it to choose investments for you.", options: [["sell", "I'd probably sell"], ["hold", "I'd worry, but hold on"], ["buy_more", "I'd buy more"], ["unsure", "I honestly don't know"]] },
+      { key: "max_position", ask: "What is the most you want in one single share or coin?", why: "As a share of everything you have invested. I'll flag any holding that grows past it.", options: [["5", "5%"], ["10", "10%"], ["20", "20%"]], custom: ["max_position", "Another percentage"] },
+      { key: "max_crypto", ask: "And the most you want in crypto altogether?", why: "Again a limit of your own, as a share of your investments.", options: [["5", "5%"], ["10", "10%"], ["25", "25%"]], custom: ["max_crypto", "Another percentage"] },
+      { key: "min_etf", ask: "Do you want a minimum share in broad funds (ETFs)?", why: "Some people want a core of index funds and treat the rest as extra. Skip it if that is not how you think about it.", options: [["50", "At least half"], ["70", "At least 70%"], ["90", "At least 90%"]], custom: ["min_etf", "Another percentage"] },
+      { key: "explanations", ask: "How do you want my answers?", why: "", options: [["short", "Short and to the point"], ["explain_terms", "Explain the terms as you go"]] },
+      { key: "tax_country", ask: "Where do you pay tax?", why: "Only so the year pack for a tax adviser is laid out for the right country. I don't calculate tax.", options: [["NL", "The Netherlands"], ["BE", "Belgium"], ["DE", "Germany"], ["other", "Somewhere else"]] },
+    ];
+    const A = WELCOME.answers, W = WELCOME.words, i = WELCOME.step;
+    const out = [];
+    const label = (q, v) => (q.options && (q.options.find(o => o[0] === v) || [])[1]) || v;
+    const next = (q, said, heard) => { WELCOME.log[WELCOME.step] = { ask: q.ask, said, heard }; WELCOME.step++; WELCOME.missing = null; render(); window.scrollTo(0, document.body.scrollHeight); };
+    // the conversation so far
+    for (let k = 0; k < Math.min(i, Q.length); k++) { const e = WELCOME.log[k]; if (!e) continue;
+      out.push(H("div", { class: "turn" }, H("p", { class: "muted small", text: e.ask }), e.said ? H("p", { class: "said", text: e.said }) : null,
+        H("p", { class: "small" }, e.heard ? "Understood: " + e.heard + ". " : "Skipped. ", H("button", { class: "link", type: "button", text: "change", onclick: () => { WELCOME.step = k; WELCOME.missing = null; render(); } })))); }
+    if (i < Q.length) {
+      const q = Q[i];
+      out.push(H("p", { class: "cap", text: `Question ${i + 1} of ${Q.length}` }), H("h1", { text: q.ask }), q.why ? H("p", { class: "lead", text: q.why }) : null);
+      const box = H("textarea", { rows: 3, placeholder: "Answer in your own words…", "aria-label": q.ask });
+      box.value = W[q.key] || "";
+      const send = async () => {
+        const said = box.value.trim(); if (!said) return notice("Type an answer, pick one below, or skip the question.", true);
+        W[q.key] = said; status.textContent = "Reading your answer…";
+        const r = await api("/api/understand", { key: q.key, text: said }); status.textContent = "";
+        if (!r.ok) return notice(r.error, true);
+        Object.assign(A, r.fields);
+        const missing = (q.fields || []).filter(f => f[0] !== "goal_name" && f[0] !== "goal_date" && !(f[0] in r.fields)).concat(q.custom && !(q.custom[0] in r.fields) ? [[q.custom[0], q.custom[1], "decimal", ""]] : []);
+        if (q.options && !q.custom && !(q.key in r.fields)) { WELCOME.missing = { note: r.model ? "I couldn't place that in one of the answers below. Pick the closest one; your own words are kept as well." : "The model on this Mac is not running, so pick the closest answer below; your own words are kept as well." }; return render(); }
+        if (missing.length && !(q.key === "goal" && !r.heard.length)) { WELCOME.missing = { fields: missing, note: "I've kept what you wrote. I couldn't find one clear number in it for: " + missing.map(f => f[1].toLowerCase()).join(" and ") + ". Type it below, or carry on without it." }; return render(); }
+        next(q, said, r.heard.join(", ") || (q.key === "goal" ? "no amount yet" : null));
+      };
+      box.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); });
+      const status = H("span", { class: "muted small", role: "status" });
+      out.push(H("div", { class: "say" }, box, H("div", { class: "actions", style: "justify-content:flex-start" }, H("button", { class: "go", type: "button", text: "Send", onclick: send }), status)));
+      if (WELCOME.missing) out.push(H("p", { class: "note", text: WELCOME.missing.note }));
+      if (WELCOME.missing) out.push(H("p", {}, H("button", { class: "link", type: "button", text: "Carry on, my words are enough", onclick: () => next(q, W[q.key], "kept in your own words, no number stored") })));
+      if (WELCOME.missing && WELCOME.missing.fields) out.push(form(WELCOME.missing.fields.map(([name, lab]) => ({ name, label: lab, short: true, decimal: true, required: true })), "Use this",
+        v => { Object.assign(A, v); next(q, W[q.key], Object.entries(v).map(([k, x]) => `${k.replace(/_/g, " ")}: ${x}`).join(", ")); }));
+      if (q.options) { const chips = H("div", { class: "choices" }); out.push(H("p", { class: "muted small", style: "margin-top:1.25rem", text: "Or pick one:" }), chips);
+        for (const [value, lab] of q.options) chips.append(H("button", { type: "button", class: "choice" + (A[q.custom ? q.custom[0] : q.key] === value ? " on" : ""), text: lab, onclick: () => { A[q.custom ? q.custom[0] : q.key] = value; if (box.value.trim()) W[q.key] = box.value.trim(); next(q, W[q.key] || "", lab); } })); }
+      out.push(H("p", { class: "actions", style: "justify-content:flex-start;margin-top:1.5rem" },
+        H("button", { class: "link", type: "button", text: "Skip this question", onclick: () => { for (const f of (q.fields || [[q.custom ? q.custom[0] : q.key]])) delete A[f[0]]; delete W[q.key]; next(q, "", null); } }), H("button", { class: "link", type: "button", text: "Do this later", onclick: () => show("start") })));
+      return out;
+    }
+    out.push(H("p", { class: "cap", text: "Check before it is stored" }));
+    out.push(H("h1", { text: "This is what I'll store" }), H("p", { class: "lead", text: "Nothing has been saved yet. Every line is something you said: the numbers are read from your own words, and what you typed is kept next to them so I have the full picture later. You can change all of it on the other screens." }));
+    const list = H("ol", { class: "steps" });
+    out.push(list, H("p", { class: "actions", style: "justify-content:flex-start;margin-top:1.5rem" }, H("button", { class: "go", type: "button", id: "store-all", text: "Store all of it" }), H("button", { class: "link", type: "button", text: "Go back and change answers", onclick: () => { WELCOME.step = 0; render(); } })));
+    const ALL = { ...A, words: W };
+    api("/api/action", { action: "interview", args: ALL, preview: true }).then(p => {
+      if (!p.ok) { list.replaceChildren(H("li", {}, H("span", {}), H("div", { class: "muted", text: "One of the answers was not accepted: " + p.error }), H("span", {}))); return; }
+      list.replaceChildren(...p.summaries.map(t => H("li", {}, H("span", { class: "dot done", "aria-hidden": "true" }), H("div", { text: t }), H("span", {}))));
+      $("#store-all").onclick = async () => { const r = await api("/api/action", { action: "interview", args: ALL }); const bad = (r.stored || []).filter(x => !x.ok);
+        WELCOME = { step: 0, answers: {}, words: {}, log: [], missing: null }; await load(); PAGE = "goals"; flash(bad.length ? `Stored, except: ${bad.map(x => x.summary + " (" + x.error + ")").join("; ")}.` : "Stored. You can change any of it on the other screens.", bad.length > 0); };
+    });
+    return out;
+  }],
+  goals: ["Goals", () => {
+    const out = [H("h1", { text: "What you are working towards" }), H("p", { class: "lead", text: "A goal is an amount and, if you like, a date. The agent then measures against it instead of only describing your money." })];
+    const g = STATE.goals, p = STATE.progress;
+    if (!g.ok) return out.concat(na(g, "The goal list"));
+    const prog = {}; if (p.ok) for (const x of p.goals) prog[x.name] = x;
+    if (g.goals.length) {
+      const tb = H("table", {}, H("thead", {}, H("tr", {}, H("th", { text: "Goal" }), H("th", { class: "r", text: "Target" }), H("th", { text: "By" }), H("th", { class: "r", text: "Reached" }), H("th", { class: "r", text: "Still missing" }), H("th", { class: "r", text: "Per month, no growth" }), H("th", {})))), b = H("tbody");
+      for (const x of g.goals) { const q = prog[x.name] || {}; b.append(H("tr", {}, H("td", {}, H("span", { class: "name", text: x.name })), H("td", { class: "r", text: money(x.target_amount) }), H("td", { text: fdate(x.target_date) || "no date" }),
+        H("td", { class: "r", text: q.reached ? pct(q.reached) : "" }), H("td", { class: "r", text: q.remaining ? money(q.remaining) : "" }), H("td", { class: "r", text: q.needed_per_month_without_growth ? money(q.needed_per_month_without_growth) : "" }), H("td", { class: "r" }, del(x.name, "goal_delete", { name: x.name })))); }
+      tb.append(b); out.push(H("div", { class: "scroll" }, tb));
+      if (p.ok) out.push(H("p", { class: "muted small", style: "margin-top:.75rem", text: `Measured against invested assets of ${money(p.current)} on ${fdate(p.as_of)}.` + (p.average_monthly_saving !== null ? ` You save ${money(p.average_monthly_saving)} a month on average.` : "") + " \"Per month, no growth\" assumes no return at all, so it is an upper bound, not a forecast." }));
+    } else out.push(H("p", { class: "muted", text: "No goal yet." }));
+    out.push(H("h2", { text: "Add or change a goal" }), form([{ name: "name", label: "Name", placeholder: "House deposit", required: true }, { name: "amount", label: `Amount (${CUR})`, placeholder: "60000", short: true, decimal: true, required: true }, { name: "date", label: "By (optional)", type: "date" }],
+      "Check and store", (v, reset) => confirmThen("goal_set", v, reset)));
+    out.push(H("h2", { text: "What you plan to save each month" }), H("p", { class: "muted small", text: "Used for \"safe to spend\". Now: " + ((STATE.profile.ok && STATE.profile.profile.monthly_saving_target) ? money(STATE.profile.profile.monthly_saving_target) : "not set") + "." }),
+      form([{ name: "amount", label: `Amount (${CUR})`, placeholder: "500", short: true, decimal: true, required: true }], "Check and store", (v, reset) => confirmThen("saving_set", v, reset)));
+    return out;
+  }],
+  targets: ["Targets", () => {
+    const out = [H("h1", { text: "How you want it spread" }), H("p", { class: "lead", text: "Your own bands and limits. The agent and the Radars compare what you hold with these; they never tell you what to buy or sell." })];
+    const t = STATE.targets;
+    if (!t.ok) return out.concat(na(t, "The target list"));
+    const show = (r, k) => r[k] === null || r[k] === undefined ? "" : r.dimension === "cash_months" ? r[k] + " months" : pct(r[k]);
+    if (t.targets.length) {
+      const tb = H("table", {}, H("thead", {}, H("tr", {}, H("th", { text: "Kind" }), H("th", { text: "Applies to" }), H("th", { class: "r", text: "Minimum" }), H("th", { class: "r", text: "Target" }), H("th", { class: "r", text: "Maximum" }), H("th", {})))), b = H("tbody");
+      for (const r of t.targets) b.append(H("tr", {}, H("td", { text: nice(r.dimension) }), H("td", {}, H("span", { class: "name", text: r.bucket === "*" ? "every one" : r.bucket })), H("td", { class: "r", text: show(r, "min") }), H("td", { class: "r", text: show(r, "target") }), H("td", { class: "r", text: show(r, "max") }),
+        H("td", { class: "r" }, del(`${r.dimension} ${r.bucket}`, "target_delete", { dimension: r.dimension, bucket: r.bucket }))));
+      tb.append(b); out.push(H("div", { class: "scroll" }, tb));
+    } else out.push(H("p", { class: "muted", text: "No targets yet." }));
+    out.push(H("h2", { text: "A share of the portfolio" }), H("p", { class: "muted small", text: "For example: asset class \"etf\" between 50 and 70 percent. Use the names the dashboard shows (etf, equity, crypto, USD, NL). A field you leave empty keeps its stored value." }),
+      form([{ name: "dimension", label: "Kind", options: [["asset_class", "Asset class"], ["currency", "Currency"], ["country", "Country"], ["sector", "Sector"]] }, { name: "bucket", label: "Applies to", placeholder: "etf", short: true, required: true },
+        { name: "min", label: "Minimum %", short: true, decimal: true }, { name: "target", label: "Target %", short: true, decimal: true }, { name: "max", label: "Maximum %", short: true, decimal: true }],
+        "Check and store", (v, reset) => confirmThen("target_set", { dimension: v.dimension, bucket: v.bucket, min: v.min, target: v.target, max: v.max }, reset)));
+    out.push(H("h2", { text: "The most in one single holding" }), form([{ name: "max", label: "Maximum % of the portfolio", placeholder: "10", short: true, decimal: true, required: true }], "Check and store",
+      (v, reset) => confirmThen("target_set", { dimension: "position", bucket: "*", max: v.max }, reset)));
+    out.push(H("h2", { text: "Cash to keep, in months of spending" }), form([{ name: "min", label: "At least", placeholder: "3", short: true, decimal: true }, { name: "target", label: "Target", placeholder: "6", short: true, decimal: true }, { name: "max", label: "At most", short: true, decimal: true }],
+      "Check and store", (v, reset) => confirmThen("target_set", { dimension: "cash_months", bucket: "*", min: v.min, target: v.target, max: v.max }, reset)));
+    return out;
+  }],
+  budgets: ["Budgets", () => {
+    const out = [H("h1", { text: "What a month may cost" }), H("p", { class: "lead", text: "A limit per spending category. A limit on a category also covers its sub-categories." })];
+    const b = STATE.budgets;
+    if (!b.ok) return out.concat(na(b, "The budgets"));
+    if (b.budgets.length) {
+      const tb = H("table", {}, H("thead", {}, H("tr", {}, H("th", { text: "Category" }), H("th", { class: "r", text: "Limit" }), H("th", { class: "r", text: "Spent" }), H("th", { text: "" }), H("th", { class: "r", text: "Left" }), H("th", {})))), body = H("tbody");
+      for (const r of b.budgets) { const used = Math.min(Number(r.used), 1) * 100; body.append(H("tr", {}, H("td", {}, H("span", { class: "name", text: r.category })), H("td", { class: "r", text: money(r.monthly_limit) }), H("td", { class: "r", text: money(r.spent) }),
+        H("td", {}, H("div", { class: "bar", role: "img", "aria-label": pct(r.used) + " used" }, H("i", { class: r.over_budget ? "over" : null, style: `width:${used}%` }))), H("td", { class: "r", text: r.over_budget ? "over by " + money(r.over_by) : money(r.left) }), H("td", { class: "r" }, del(r.category, "budget_delete", { category: r.category })))); }
+      tb.append(body); out.push(H("div", { class: "scroll" }, tb), H("p", { class: "muted small", style: "margin-top:.75rem", text: `${b.month}, spending through ${fdate(b.as_of)}.` + (b.safe_to_spend && b.safe_to_spend.safe_to_spend !== null ? ` Safe to spend this month: ${money(b.safe_to_spend.safe_to_spend)} (your average income, minus planned saving, minus spending so far; not a forecast).` : "") }));
+    } else out.push(H("p", { class: "muted", text: "No budgets yet." }));
+    for (const n of b.notes || []) if (/unknown|no category/.test(n)) out.push(H("p", { class: "note", text: n }));
+    const cats = STATE.expense_categories;
+    out.push(H("h2", { text: "Add or change a budget" }), cats.length ? form([{ name: "category", label: "Category", options: cats.map(c => [c, c]) }, { name: "monthly", label: `Per month (${CUR})`, placeholder: "400", short: true, decimal: true, required: true }], "Check and store", (v, reset) => confirmThen("budget_set", v, reset))
+      : H("p", { class: "muted", text: "There are no spending categories yet. Categorise some transactions first." }));
+    return out;
+  }],
+  dates: ["Dates", () => {
+    const out = [H("h1", { text: "What is coming up" }), H("p", { class: "lead", text: "Your own reminders, plus the dates already in the ledger: when a loan ends, when a goal is due, when a valuation is a year old." })];
+    const d = STATE.dates;
+    if (!d.ok) return out.concat(na(d, "The dates"));
+    const rows = [...(d.overdue || []).map(x => [x, true]), ...(d.items || []).map(x => [x, false])];
+    if (rows.length) {
+      const tb = H("table", {}, H("thead", {}, H("tr", {}, H("th", { text: "Date" }), H("th", { text: "What" }), H("th", { text: "Kind" }), H("th", { class: "r", text: "In" }), H("th", {})))), b = H("tbody");
+      for (const [x, past] of rows) b.append(H("tr", {}, H("td", { text: fdate(x.date) }), H("td", {}, H("span", { class: "name", text: x.name })), H("td", { text: nice(x.kind) + (x.repeat === "yearly" ? ", every year" : "") }), H("td", { class: "r", text: past ? "passed" : x.days_until + " days" }),
+        H("td", { class: "r" }, x.kind === "reminder" ? del(x.name, "reminder_delete", { name: x.name }) : "")));
+      tb.append(b); out.push(H("div", { class: "scroll" }, tb));
+    } else out.push(H("p", { class: "muted", text: "Nothing dated yet." }));
+    out.push(H("h2", { text: "Add a reminder" }), form([{ name: "name", label: "What", placeholder: "Fixed rate ends", required: true }, { name: "date", label: "Date", type: "date", required: true }, { name: "repeat", label: "Repeats", options: [["none", "Once"], ["yearly", "Every year"]] }],
+      "Check and store", (v, reset) => confirmThen("reminder_add", v, reset)));
+    return out;
+  }],
+  categories: ["Categories", () => {
+    const out = [H("h1", { text: "Where the money went" }), H("p", { class: "lead", text: "Transactions without a category, grouped by who was paid, largest first. Pick a category and the app makes a rule: every payment like it, now and later, gets that category. You see what a rule will touch before it is stored." })];
+    const c = CLEAN;
+    if (!c) { loadClean(); return out.concat(H("p", { class: "muted", text: "Reading the transactions…" })); }
+    const u = c.uncategorised;
+    if (!u.ok) return out.concat(na(u, "The list"));
+    if (c.transfers.ok && c.transfers.matched_count) out.push(H("p", { class: "note" }, `${c.transfers.matched_count} payment(s) look like money moved between your own accounts. Link them first, so they are not counted as spending. `,
+      H("button", { class: "link", type: "button", text: "Check and link", onclick: () => confirmThen("match_transfers", {}, null, loadClean) })));
+    if (c.suggestions.length) {
+      out.push(H("h2", { text: "Suggested from what you categorised by hand" }));
+      const ul = H("table", {}), b = H("tbody");
+      for (const g of c.suggestions) b.append(H("tr", {}, H("td", {}, H("span", { class: "name", text: g.text })), H("td", { text: "to " + g.category }), H("td", { class: "r", text: g.count + " waiting" + (g.other_wording ? `, ${g.other_wording} with other wording` : "") }),
+        H("td", { class: "r" }, H("button", { class: "link", type: "button", text: "check this rule", onclick: () => confirmThen("rule_add", { field: g.rule.field, match_type: g.rule.match_type, pattern: g.rule.pattern, category: g.rule.category }, null, loadClean) }))));
+      ul.append(b); out.push(H("div", { class: "scroll" }, ul));
+    }
+    out.push(H("h2", { text: `${u.transactions} without a category` + (u.group_count > u.groups.length ? `, showing the ${u.groups.length} largest groups of ${u.group_count}` : "") }));
+    if (!u.groups.length) out.push(H("p", { class: "muted", text: "Everything has a category." }));
+    else {
+      const expense = c.categories.filter(x => x.kind === "expense"), income = c.categories.filter(x => x.kind === "income"), rest = c.categories.filter(x => x.kind !== "expense" && x.kind !== "income");
+      const tb = H("table", {}, H("thead", {}, H("tr", {}, H("th", { text: "Paid to or from" }), H("th", { class: "r", text: "Times" }), H("th", { class: "r", text: "Total" }), H("th", { text: "Between" }), H("th", { text: "Category" }), H("th", {})))), b = H("tbody");
+      for (const g of u.groups) {
+        const name = g.examples[0] || g.key, cell = [];
+        if (g.rule) {                         // the tool checked that this rule catches every payment in the row
+          const sel = H("select", { "aria-label": "Category for " + name }, H("option", { value: "", text: "choose…" }));
+          const order = Number(g.total) < 0 ? [expense, rest, income] : [income, rest, expense];
+          for (const list of order) for (const x of list) sel.append(H("option", { value: x.name, text: `${x.name} (${x.kind})` }));
+          const check = () => sel.value ? confirmThen("rule_add", { ...g.rule, category: sel.value }, null, loadClean) : notice("Choose a category for " + name + " first.", true);
+          sel.addEventListener("change", () => { if (sel.value) check(); });      // choosing is enough: the check opens straight away
+          cell.push(H("td", {}, sel), H("td", { class: "r" }, H("button", { class: "link", type: "button", text: "store", onclick: check })));
+        } else cell.push(H("td", { class: "small muted", colspan: "2", text: "the bank's wording varies too much for one rule; ask the agent" }));
+        b.append(H("tr", {}, H("td", {}, H("span", { class: "name", text: name }), g.field === "description" ? H("div", { class: "muted small", text: "matched on the description" }) : null), H("td", { class: "r", text: g.count }), H("td", { class: "r", text: money(g.total) + (g.currency !== CUR ? " " + g.currency : "") }),
+          H("td", { class: "small", text: g.first_date === g.last_date ? fdate(g.first_date) : `${fdate(g.first_date)} – ${fdate(g.last_date)}` }), ...cell));
+      }
+      tb.append(b); out.push(H("div", { class: "scroll" }, tb));
+    }
+    out.push(H("p", { class: "muted small", style: "margin-top:.75rem", text: `${c.rule_count} rule(s) stored. Removing a rule, or giving one single payment its own category, still goes through the agent.` }));
+    out.push(H("h2", { text: "A new category" }), form([{ name: "name", label: "Name", placeholder: "Insurance", required: true }, { name: "kind", label: "Kind", options: [["expense", "Spending"], ["income", "Income"], ["transfer", "Between own accounts"], ["investment", "To investments"]] }],
+      "Check and store", (v, reset) => confirmThen("category_add", v, reset, loadClean)));
+    return out;
+  }],
+  radars: ["Radars", () => {
+    const out = [H("h1", { text: "What is being watched" }), H("p", { class: "lead", text: "A Radar is a standing question that is checked on a schedule and only speaks up when the answer changes. Code decides and code writes the message; no model runs." })];
+    const r = RADARS;
+    if (!r) { if (r !== 0) loadRadars(); return out.concat(H("p", { class: "muted", text: "Reading the Radars…" })); }
+    if (!r.ok) return out.concat(na(r, "The Radar list"));
+    if (!r.daily_job.installed) out.push(H("p", { class: "note", text: "The daily job is not installed, so Radars only run when you or the agent run them. Ask the agent to set up the daily job." }));
+    const reload = () => { RADARS = null; render(); };
+    // the inbox: one item per thing found, with what you decided about it
+    const box = r.inbox, counts = box.counts || {};
+    out.push(H("h2", { text: "What they found" }));
+    if (!box.ok) out.push(na(box, "The inbox"));
+    else {
+      const LABEL = { new: "New", kept: "Kept", dismissed: "Dismissed", adviser: "Adviser" };
+      out.push(H("div", { class: "seg", role: "group", "aria-label": "Show" }, ...Object.keys(LABEL).map(k => H("button", { type: "button", "aria-pressed": INBOX === k ? "true" : "false", text: `${LABEL[k]} ${counts[k] || 0}`, onclick: () => { INBOX = k; RADARS = null; render(); } }))));
+      const shown = box.items.filter(x => x.status === INBOX);          // the server already sends only these
+      if (!shown.length) out.push(H("p", { class: "muted", text: INBOX === "new" ? (box.total ? "Nothing new. Everything found so far has been looked at." : "Nothing found yet.") : "Nothing here." }));
+      const ADVISER = "Tax, legal and mortgage-term questions go to a professional: a tax adviser, a notary or your lender. Take the figures above with you; the agent can make the year pack for a tax adviser.";
+      for (const x of shown) {
+        const radar = r.radars.find(y => y.slug === x.radar) || {};
+        const when = x.first_found === x.last_found ? fdate(x.last_found) : `${fdate(x.first_found)} – ${fdate(x.last_found)}`;
+        const mark = (status) => confirmThen("radar_triage", { slug: x.radar, fingerprint: x.fingerprint, status }, null, reload);
+        const acts = [];
+        if (x.status !== "kept") acts.push(H("button", { class: "act", type: "button", text: "Keep", onclick: () => mark("kept") }));
+        if (x.status !== "dismissed") acts.push(H("button", { class: "act", type: "button", text: "Dismiss", onclick: () => mark("dismissed") }));
+        if (x.status !== "adviser") acts.push(H("button", { class: "act", type: "button", text: "Ask an adviser", onclick: () => mark("adviser") }));
+        if (x.status !== "new") acts.push(H("button", { class: "act", type: "button", text: "Mark as new", onclick: () => mark("new") }));
+        acts.push(H("button", { class: "act", type: "button", text: "Ask about this", onclick: () => {
+          PENDING_Q = `The ${x.name} Radar found something on ${fdate(x.last_found)}: ${(radar.description || "").replace(/\.$/, "").toLowerCase() || "see the Radars screen"}. What do my current figures show?`; show("start"); } }));
+        out.push(H("div", { class: "item" },
+          H("p", { class: "muted small" }, `${when} · `, H("span", { class: "name", text: x.name }), x.runs > 1 ? ` · found in ${x.runs} runs` : "", x.alerted ? "" : " · no alert sent",
+            x.status !== "new" ? H("span", { class: "tag", text: x.status === "adviser" ? "for an adviser" : x.status }) : null,
+            x.found_again_since_noted ? H("span", { class: "tag", text: "found again since" }) : null),
+          x.findings.length ? H("ul", {}, ...x.findings.slice(0, 12).map(f => H("li", { text: f }))) : null,
+          x.findings.length > 12 ? H("p", { class: "muted small", text: `and ${x.findings.length - 12} more` }) : null,
+          x.status === "adviser" ? H("p", { class: "note small", text: ADVISER }) : null,
+          H("div", { class: "acts" }, ...acts)));
+      }
+      out.push(H("p", { class: "muted small", style: "margin-top:.75rem", text: "Keeping or dismissing a result changes nothing about the alerts: a Radar speaks up again when what it finds changes." + ((counts[INBOX] || 0) > box.items.length ? ` Showing the newest ${box.items.length} of ${counts[INBOX]}.` : "") }));
+    }
+    out.push(H("h2", { text: "The Radars" }));
+    const tb = H("table", {}, H("thead", {}, H("tr", {}, H("th", { text: "Radar" }), H("th", { text: "Checks" }), H("th", { text: "How often" }), H("th", { text: "Last checked" }), H("th", { text: "Then" })))), b = H("tbody");
+    for (const x of r.radars) b.append(H("tr", {}, H("td", {}, H("span", { class: "name", text: x.name })), H("td", { class: "small", text: x.description || "" }), H("td", { text: nice((x.schedule || "").replace(":", " ")) }),
+      H("td", { text: x.last_checked ? fdate(x.last_checked) : "not yet" }), H("td", { text: !x.valid ? "definition is broken" : !x.enabled ? "switched off" : x.last_state === "triggered" ? "found something" : x.last_state === "failed" ? "could not run" : x.last_checked ? "nothing to report" : x.due ? "due" : "" })));
+    tb.append(b); out.push(H("div", { class: "scroll" }, tb));
+    // a new Radar from a template: only its parameters change, and you see the exact file before it is made
+    out.push(H("h2", { text: "New Radar from a template" }), H("p", { class: "muted small", text: "Start from one of the Radars above and change its settings: name, schedule, limits, the days before a reminder. What it checks (the tool and the kind of check) stays as it is: " + (r.templates_fixed || "") + ". You see the exact file before it is made." }));
+    const tpls = r.templates || [];
+    const pick = H("select", { "aria-label": "Template" }, H("option", { value: "", text: "choose a Radar to start from…" }), ...tpls.map(t => H("option", { value: t.slug, text: t.name + " (" + t.slug + ")", selected: RT.slug === t.slug ? "" : null })));
+    pick.addEventListener("change", () => { const t = tpls.find(x => x.slug === pick.value); RT = { slug: pick.value, values: {}, name: t ? t.slug + "-2" : "", preview: null }; if (t) for (const prm of t.parameters) RT.values[prm.key] = prm.value ?? ""; render(); });
+    out.push(H("form", { class: "row", onsubmit: e => e.preventDefault() }, H("label", {}, "Start from", pick)));
+    const t = tpls.find(x => x.slug === RT.slug);
+    if (t) {
+      const OPS = [">", ">=", "<", "<=", "==", "!="];
+      const f = H("form", { class: "row" });
+      const changed = () => { RT.preview = null; const old = $("#rt-preview"); if (old) old.replaceChildren(); };
+      const slugIn = H("input", { value: RT.name, autocomplete: "off", "aria-label": "File name of the new Radar" });
+      slugIn.addEventListener("input", () => { RT.name = slugIn.value.trim(); changed(); });
+      f.append(H("label", {}, "File name (new, lower-case and dashes)", slugIn));
+      for (const prm of t.parameters) {
+        let input;
+        if (prm.kind === "true_false" || prm.kind === "operator") { input = H("select", {}, ...(prm.kind === "operator" ? OPS : ["true", "false"]).map(o => H("option", { value: o, text: o, selected: RT.values[prm.key] === o ? "" : null }))); }
+        else input = H("input", { value: RT.values[prm.key] || null, class: ["number", "days", "argument", "operator"].includes(prm.kind) ? "short" : null, inputmode: prm.kind === "number" || prm.kind === "days" ? "decimal" : null, placeholder: prm.optional ? "not set" : null });
+        input.addEventListener(input.tagName === "SELECT" ? "change" : "input", () => { RT.values[prm.key] = input.value; changed(); });
+        f.append(H("label", { title: prm.key }, prm.label, input));
+      }
+      f.append(H("button", { class: "go", type: "submit", text: "Show the file" }));
+      const area = H("div", { id: "rt-preview" });
+      const args = () => { const params = {}; for (const prm of t.parameters) { const v = (RT.values[prm.key] ?? "").trim(); if (v !== (prm.value ?? "")) params[prm.key] = v; } return { template: t.slug, slug: RT.name, params }; };
+      const paint = () => { const pv = RT.preview; if (!pv) return area.replaceChildren();
+        area.replaceChildren(H("p", { class: "cap", style: "margin-top:1rem", text: "This exact file will be written" }), H("p", { class: "small", text: pv.summary + "." }), H("pre", { class: "file", text: pv.text }),
+          H("div", { class: "actions", style: "justify-content:flex-start" }, H("button", { class: "go", type: "button", text: "Create this Radar", onclick: async () => {
+            const res = await api("/api/action", { action: "radar_create", args: { ...pv.args, expect: pv.sha256 } });
+            if (!res.ok) return notice(res.error || "It could not be created.", true);
+            RT = { slug: "", values: {}, name: "", preview: null }; RADARS = null; flash("Created: " + res.summary + ". The daily job runs it from its next due day.");
+          } }), H("button", { class: "link", type: "button", text: "Cancel", onclick: () => { RT.preview = null; paint(); } }))); };
+      f.addEventListener("submit", async e => { e.preventDefault(); const a = args();
+        const pv = await api("/api/action", { action: "radar_create", args: a, preview: true });
+        if (!pv.ok) { RT.preview = null; paint(); return notice(pv.error, true); }
+        RT.preview = { ...pv, args: a }; paint(); });
+      out.push(t.description ? H("p", { class: "muted small", style: "margin-top:.75rem", text: t.description + " · checked with " + t.check }) : null, f, area);
+      paint();
+    }
+    return out;
+  }],
+  accounts: ["Accounts", () => {
+    const out = [H("h1", { text: "Where the figures come from" }), H("p", { class: "lead", text: "Every account in the ledger, how its data arrives and how old it is. An answer is only as fresh as the oldest account behind it." })];
+    const rows = STATE.accounts || [];
+    if (rows.length) { const tb = H("table", {}, H("thead", {}, H("tr", {}, H("th", { text: "Account" }), H("th", { text: "Kind" }), H("th", { text: "Arrives by" }), H("th", { text: "Data to" }), H("th", { text: "Last transaction" }), H("th", { class: "r", text: "Age" })))), b = H("tbody");
+      for (const a of rows) b.append(H("tr", {}, H("td", {}, H("span", { class: "name", text: a.account })), H("td", { text: nice(a.kind) }), H("td", { text: a.sync_method === "api" ? "live connection" : a.sync_method === "file" ? "statement file" : "typed in" }),
+        H("td", { text: fdate(a.last_balance_date || a.last_position_date) || "none" }), H("td", { text: fdate(a.last_transaction_date) || "none" }), H("td", { class: "r", text: (a.days_old ?? "?") + " d" + (a.stale ? " · out of date" : "") })));
+      tb.append(b); out.push(H("div", { class: "scroll" }, tb)); }
+    else out.push(H("p", { class: "muted", text: "No accounts yet." }));
+    out.push(H("p", { style: "margin-top:1.25rem" }, H("button", { class: "go", type: "button", text: "Bring in a statement", onclick: () => show("import") })));
+    const m = STATE.manual || { ok: false };
+    out.push(H("h2", { text: "What no bank reports" }));
+    if (!m.ok) out.push(na(m, "The list of homes, cars and loans"));
+    else if (!m.items.length) out.push(H("p", { class: "muted", text: "No home, car, private stake or loan yet." }));
+    else { const tb = H("table", {}, H("thead", {}, H("tr", {}, H("th", { text: "Item" }), H("th", { text: "Kind" }), H("th", { class: "r", text: "Value or owed" }), H("th", { text: "As of" }), H("th", { text: "How" }), H("th", { text: "Terms" })))), b = H("tbody");
+      for (const x of m.items) b.append(H("tr", {}, H("td", {}, H("span", { class: "name", text: x.name })), H("td", { text: nice(x.kind) + (x.is_liability ? " (owed)" : "") }), H("td", { class: "r", text: x.value === null ? "no value" : money(x.value) + (x.currency !== CUR ? " " + x.currency : "") }),
+        H("td", { text: (fdate(x.valued_on) || "") + (x.stale ? " · out of date" : "") }), H("td", { class: "small", text: nice(x.method) }),
+        H("td", { class: "small", text: x.is_liability ? [x.interest_rate !== null ? pct(x.interest_rate) + " a year" : null, x.monthly_payment ? money(x.monthly_payment) + " a month" : null, x.end_date ? "ends " + fdate(x.end_date) : null, x.linked_to ? "on " + x.linked_to : null].filter(Boolean).join(", ") : "" })));
+      tb.append(b); out.push(H("div", { class: "scroll" }, tb)); }
+    // adding: you see exactly what will be stored first, and each change is logged
+    out.push(H("h2", { text: "Add something" }));
+    const KINDS = { account: "An account", asset: "A home, car or other asset", liability: "A mortgage or loan" };
+    out.push(H("div", { class: "seg", role: "group", "aria-label": "What to add" }, ...Object.entries(KINDS).map(([k, label]) => H("button", { type: "button", "aria-pressed": ADD === k ? "true" : "false", text: label, onclick: () => { ADD = k; render(); } }))));
+    const METHODS = [["user_estimate", "My own estimate"], ["official_valuation", "Official valuation (WOZ)"], ["appraisal", "Appraisal"], ["statement", "Statement"], ["purchase_price", "Purchase price"], ["market_listing", "Market listing"], ["index_adjusted", "Adjusted by an index"], ["other", "Other"]];
+    const fresh = () => { CLEAN = null; };              // the import screen lists the accounts too
+    if (ADD === "account") {
+      const known = STATE.institutions || [];
+      out.push(H("p", { class: "muted small", text: "For a bank, broker or exchange account whose statements you will import, or a savings account you update by hand. " + (known.length ? "Institutions already in the ledger: " + known.map(i => i.name).join(", ") + ". " : "") + "A new institution also needs its kind; the country is optional." }));
+      out.push(form([{ name: "institution", label: "Institution", placeholder: "ING", required: true }, { name: "institution_kind", label: "Kind of institution (if new)", options: [["bank", "Bank"], ["broker", "Broker"], ["exchange", "Crypto exchange"], ["wallet", "Wallet"], ["pension", "Pension fund"], ["manual", "Other"]] },
+        { name: "country", label: "Country (if new)", placeholder: "NL", short: true }, { name: "name", label: "Call the account", placeholder: "Savings", required: true },
+        { name: "kind", label: "Kind", options: [["checking", "Current account"], ["savings", "Savings"], ["brokerage", "Investments"], ["crypto", "Crypto"], ["pension", "Pension"], ["credit_card", "Credit card"], ["loan", "Loan"], ["mortgage", "Mortgage"], ["manual", "Other"]] },
+        { name: "currency", label: "Currency", value: CUR, options: (STATE.currencies || [CUR]).map(c => [c, c]) }, { name: "sync_method", label: "Data arrives by", options: [["file", "Statement files"], ["manual", "Typed in by hand"]] },
+        { name: "reference", label: "IBAN or account number (optional)", placeholder: "only shown masked", noauto: true }],
+        "Check and store", (v, reset) => confirmThen("account_add", v, reset, fresh)));
+      out.push(H("p", { class: "muted small", style: "margin-top:.5rem", text: "The IBAN is kept in the ledger " + HERE + " so a statement can be checked against the right account; every screen and message shows only its last four characters. Never type a password or a card number here." }));
+    } else if (ADD === "asset") {
+      out.push(H("p", { class: "muted small", text: "A home, car, private stake, collection or pension without a feed, with its first value. Say where the number came from: it is stored as the source." }));
+      out.push(form([{ name: "name", label: "Name", placeholder: "Home", required: true }, { name: "kind", label: "Kind", options: [["property", "Property"], ["vehicle", "Vehicle"], ["private_investment", "Private investment"], ["collectible", "Collectible"], ["pension", "Pension"], ["cash", "Cash"], ["other", "Other"]] },
+        { name: "value", label: "Value", placeholder: "420000", short: true, decimal: true, required: true }, { name: "currency", label: "Currency", value: CUR, options: (STATE.currencies || [CUR]).map(c => [c, c]) }, { name: "as_of", label: "Value on", type: "date", value: today(), max: today(), required: true },
+        { name: "method", label: "How you got the value", options: METHODS }, { name: "note", label: "Where it came from", placeholder: "WOZ letter 2026", required: true },
+        { name: "acquired_date", label: "Bought on (optional)", type: "date", max: today() }, { name: "acquired_cost", label: "Paid (optional)", short: true, decimal: true }],
+        "Check and store", (v, reset) => confirmThen("asset_add", v, reset)));
+    } else {
+      const assets = (m.items || []).filter(x => !x.is_liability);
+      out.push(H("p", { class: "muted small", text: "The amount still owed, as a positive number, from the lender's latest statement. The rate, payment and end date are what the lender's papers say; the terms themselves are a matter for the lender." }));
+      out.push(form([{ name: "name", label: "Name", placeholder: "Home mortgage", required: true }, { name: "kind", label: "Kind", options: [["mortgage", "Mortgage"], ["loan", "Loan"]] },
+        { name: "value", label: "Still owed", placeholder: "257500", short: true, decimal: true, required: true }, { name: "currency", label: "Currency", value: CUR, options: (STATE.currencies || [CUR]).map(c => [c, c]) }, { name: "as_of", label: "Owed on", type: "date", value: today(), max: today(), required: true },
+        { name: "method", label: "From", options: [["statement", "Lender's statement"], ["user_estimate", "My own estimate"], ["other", "Other"]] }, { name: "note", label: "Which statement", placeholder: "annual statement 2026", required: true },
+        { name: "interest_rate", label: "Interest % a year", placeholder: "3.85", short: true, decimal: true, required: true }, { name: "monthly_payment", label: "Paid a month", placeholder: "1050", short: true, decimal: true, required: true },
+        { name: "end_date", label: "Ends on", type: "date", required: true }, { name: "linked_to", label: "Secured on (optional)", options: [["", "nothing"], ...assets.map(x => [x.name, x.name])] },
+        { name: "repayment", label: "Repaid as (optional)", options: [["", "not said"], ["annuity", "Annuity"], ["linear", "Linear"], ["interest_only", "Interest only"]] }],
+        "Check and store", (v, reset) => confirmThen("liability_add", v, reset)));
+    }
+    out.push(H("p", { class: "muted small", style: "margin-top:1rem", text: "A new value for something already here, closing an account or selling an asset still goes through the agent." }));
+    return out;
+  }],
+  import: ["Import a statement", () => {
+    const out = [H("h1", { text: "Bring in a statement" }), H("p", { class: "lead", text: "Download an export from your bank or broker and choose it here. The app first checks the file without writing anything: how many rows, which dates, and whether the file adds up. Only then do you decide to load it." })];
+    const c = CLEAN;
+    if (!c) { loadClean(); return out.concat(H("p", { class: "muted", text: "Reading the accounts…" })); }
+    const kind = H("select", { id: "imp-kind" }, H("option", { value: "bank", text: "Bank export (CSV, CAMT.053, MT940)" }), H("option", { value: "lightyear", text: "Lightyear account statement (CSV)" }));
+    const account = H("select", {}, ...c.accounts.filter(a => !["brokerage", "crypto"].includes(a.kind)).map(a => H("option", { value: a.id, text: a.label + (a.last_data ? ` (data to ${fdate(a.last_data)})` : "") })));
+    const profile = H("select", {}, ...c.profiles.map(pf => H("option", { value: pf.name, text: pf.name + (pf.verified ? "" : " (never checked on a real file)") })));
+    const file = H("input", { type: "file", accept: ".csv,.xml,.txt,.sta,.940,.mt940" });
+    const result = H("div", { id: "imp-result" });
+    const bankOnly = [H("label", {}, "Account", account), H("label", {}, "File layout", profile)];
+    kind.addEventListener("change", () => bankOnly.forEach(n => n.hidden = kind.value !== "bank"));
+    const send = async (stage, uploadId) => {
+      const headers = { "X-App-Token": TOKEN, "X-Stage": stage, "X-Import-Kind": kind.value, "X-Account": account.value || "", "X-Profile": profile.value || "" };
+      if (stage === "check") { headers["X-File-Name"] = file.files[0].name.replace(/[^A-Za-z0-9._-]/g, "_"); headers["Content-Type"] = "application/octet-stream"; } else headers["X-Upload-Id"] = uploadId;
+      const res = await fetch("/api/import", { method: "POST", headers, body: stage === "check" ? file.files[0] : "{}" });
+      return res.json();
+    };
+    const showResult = (r, stage) => {
+      const rows = [];
+      if (r.error) rows.push(H("p", { class: "note error", text: (stage === "check" ? "This file cannot be imported: " : "The import failed: ") + r.error }));
+      else {
+        const facts = [["Rows in the file", r.rows_read], [stage === "check" ? "New rows it would add" : "Rows added", r.rows_new], ["Already in the ledger", r.rows_already_there],
+          ["Dates", r.date_range ? `${fdate(r.date_range.from)} – ${fdate(r.date_range.to)}` : null], ["File adds up (opening + rows = closing)", r.file_adds_up === undefined ? "the file states no balances" : r.file_adds_up ? "yes" : "NO"],
+          ["Ledger check", r.ledger_check], ["History complete", r.history_complete === undefined ? null : r.history_complete ? "yes" : "no"]].filter(x => x[1] !== undefined && x[1] !== null);
+        const tb = H("table", {}), b = H("tbody"); for (const [k, v] of facts) b.append(H("tr", {}, H("td", { text: k }), H("td", { class: "r", text: String(v) }))); tb.append(b); rows.push(tb);
+        for (const w of r.warnings || []) rows.push(H("p", { class: "note", text: w }));
+        if (r.already_imported) rows.push(H("p", { class: "note", text: "This exact file was imported before. Loading it again changes nothing." }));
+        if (stage === "check") rows.push(H("div", { class: "actions", style: "margin-top:1rem" }, H("span", { class: "muted small", text: "Nothing has been written yet." }), H("button", { class: "go", type: "button", text: "Load it into the ledger", onclick: async () => { result.replaceChildren(H("p", { class: "muted", text: "Importing…" })); const done = await send("store", r.upload_id); showResult(done, "store"); if (done.ok) { CLEAN = null; load(); } } })));
+        else rows.push(H("p", { class: "note", text: "Imported. Next: open Categories to link transfers and categorise the new rows." }));
+      }
+      result.replaceChildren(...rows);
+    };
+    const f = H("form", { class: "row" }, H("label", {}, "What kind of file", kind), ...bankOnly, H("label", {}, "File", file), H("button", { class: "go", type: "submit", text: "Check the file" }));
+    f.addEventListener("submit", async e => { e.preventDefault(); if (!file.files.length) return notice("Choose a file first.", true); result.replaceChildren(H("p", { class: "muted", text: "Checking…" })); showResult(await send("check"), "check"); });
+    out.push(f, result, H("p", { class: "muted small", style: "margin-top:1.5rem", text: (HOSTED ? "The file is kept in your private online copy, encrypted, and read by the import tool only." : "The file is kept in data/imports/ on this Mac and read by the import tool only.") + " A file that does not add up is refused; forcing one in is a decision to take with the agent, not a button here." }));
+    return out;
+  }],
+  dashboard: ["Dashboard", () => [H("p", { class: "muted small", style: "margin-bottom:.75rem" }, "Built from the ledger just now. ", H("button", { class: "link", type: "button", text: "Rebuild", onclick: () => render() })), H("iframe", { src: "/dashboard?" + Date.now(), title: "Dashboard" })]],
+};
+function show(page) { PAGE = page; FLASH = null; render(); window.scrollTo(0, 0); }
+function render() {
+  const MENU = [["", ["start", "dashboard"]], ["Your money", ["accounts", "categories", "budgets"]], ["Your plan", ["goals", "targets", "dates"]], ["Watching", ["radars"]], ["Setup", ["welcome", "import"]]];
+  const nav = $("#nav"), items = [];
+  for (const [group, keys] of MENU) { if (group) items.push(H("div", { class: "group", text: group }));
+    for (const k of keys) items.push(H("button", { type: "button", text: k === "welcome" ? "Questions about you" : k === "categories" ? "Spending" : PAGES[k][0], "aria-current": k === PAGE ? "page" : null, onclick: () => show(k) })); }
+  nav.replaceChildren(...items);
+  const view = $("#view");
+  if (!STATE) { view.replaceChildren(H("p", { class: "muted", text: "Reading the ledger…" })); return; }
+  if (!STATE.ok) { view.replaceChildren(H("p", { class: "note error", text: "The app could not read the ledger: " + (STATE.error || "unknown error") })); return; }
+  const kids = PAGES[PAGE][1]();
+  if (FLASH) kids.unshift(H("p", { class: "note" + (FLASH.bad ? " error" : ""), role: "status", text: FLASH.text }));
+  view.replaceChildren(...kids);
+}
+function setTheme(t) { document.documentElement.dataset.theme = t; $("#theme").textContent = t === "dark" ? "Light" : "Dark"; try { localStorage.setItem("ia-theme", t); } catch (e) {} }
+let t = null; try { t = localStorage.getItem("ia-theme"); } catch (e) {}
+setTheme(t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+$("#theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+if (HOSTED) { const out = $("#signout"); out.hidden = false; out.addEventListener("click", () => { location.href = "/logout"; }); }
+const asked = new URLSearchParams(location.search).get("page"); if (asked && Object.prototype.hasOwnProperty.call(PAGES, asked)) PAGE = asked;
+history.replaceState(null, "", "/");               // the start key does not stay in the address bar
+render(); load();
+</script>
+</body>
+</html>

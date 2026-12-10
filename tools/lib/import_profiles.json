@@ -1,0 +1,304 @@
+{
+  "_readme": [
+    "Named column profiles for tools/import_bank_file.py (kind 'bank') and tools/import_broker_file.py",
+    "(kinds 'broker_transactions' and 'broker_positions'). Keys starting with '_' are ignored.",
+    "",
+    "Common keys:",
+    "  description   what the profile is for",
+    "  verified      true only when the profile was checked against a real export from that institution",
+    "  encoding      text encoding; default utf-8 (with or without BOM), falling back to cp1252",
+    "  delimiter     one character, or 'auto' to pick the most frequent of ; , tab | in the header line",
+    "  quotechar     default '\"'",
+    "  skip_rows     lines to skip before the header row (default 0)",
+    "  decimal       decimal separator, '.' or ','",
+    "  thousands     thousands separator to strip, '' when the file has none",
+    "  date_format   strptime format, or a list of formats tried in order",
+    "  columns       logical field -> column spec. A spec is: a header name (case-insensitive);",
+    "                '#N' for the 0-based column position; 'after:NAME' for the column right of NAME",
+    "                (for exports with unnamed columns); a list of alternatives (first that exists);",
+    "                or {\"join\": [names]} to join several columns with a space.",
+    "",
+    "Bank profiles (kind 'bank'):",
+    "  columns: booked_date (required), amount (required unless sign.mode is debit_credit_columns),",
+    "           value_date, currency, description, counterparty, counterparty_iban, reference (the bank's",
+    "           own id of the entry), balance (running balance AFTER the entry), account_ref (IBAN of the",
+    "           account the row belongs to: rows of other accounts are skipped and counted).",
+    "  sign:    {\"mode\": \"signed\"}  amount column is negative for money out;",
+    "           {\"mode\": \"indicator\", \"column\": C, \"debit_values\": [...], \"credit_values\": [...]}",
+    "                                 amount is unsigned and column C says which way it went;",
+    "           {\"mode\": \"debit_credit_columns\", \"debit\": C1, \"credit\": C2}  two unsigned columns.",
+    "",
+    "Broker transaction profiles (kind 'broker_transactions'):",
+    "  columns: date (required), type, isin, symbol, name, asset_class, quantity, price, currency (the",
+    "           currency the price is quoted in), fee, fx_rate, amount (signed cash effect in ACCOUNT",
+    "           currency, fees included), reference, description.",
+    "  kind_rule: {\"mode\": \"column\", \"map\": {ledger kind: [values of the type column]}} or",
+    "           {\"mode\": \"quantity_sign\"} (every row is a trade: positive quantity = buy, negative = sell).",
+    "  amount_sign: 'signed' (trust the file) or 'by_kind' (file gives unsigned amounts; buy, fee, tax and",
+    "           withdrawal become negative, sell, dividend, interest and deposit positive).",
+    "  fx_rate: must be instrument currency per 1 unit of account currency (ECB style, e.g. 1.09 USD",
+    "           per EUR). Set \"fx_invert\": true when the export gives the opposite.",
+    "",
+    "Broker position profiles (kind 'broker_positions'):",
+    "  columns: quantity (required), isin and/or symbol (one required), name, asset_class, currency,",
+    "           cost_basis (TOTAL cost in account currency), date (snapshot date; else pass --as-of)."
+  ],
+  "generic": {
+    "kind": "bank",
+    "verified": true,
+    "description": "Documented generic bank CSV. Comma separated, '.' decimals, ISO dates, signed amount (negative = money out). Header: date,amount plus any of value_date,currency,description,counterparty,counterparty_iban,reference,balance. Reshape any bank export into this layout if no specific profile exists.",
+    "delimiter": ",",
+    "decimal": ".",
+    "thousands": "",
+    "date_format": "%Y-%m-%d",
+    "columns": {
+      "booked_date": "date",
+      "value_date": "value_date",
+      "amount": "amount",
+      "currency": "currency",
+      "description": "description",
+      "counterparty": "counterparty",
+      "counterparty_iban": "counterparty_iban",
+      "reference": "reference",
+      "balance": "balance"
+    },
+    "sign": {
+      "mode": "signed"
+    }
+  },
+  "generic_eu": {
+    "kind": "bank",
+    "verified": true,
+    "description": "Same columns as 'generic', in the usual continental layout: semicolon separated, ',' decimals, '.' thousands, dates as DD-MM-YYYY.",
+    "delimiter": ";",
+    "decimal": ",",
+    "thousands": ".",
+    "date_format": [
+      "%d-%m-%Y",
+      "%d/%m/%Y"
+    ],
+    "columns": {
+      "booked_date": "date",
+      "value_date": "value_date",
+      "amount": "amount",
+      "currency": "currency",
+      "description": "description",
+      "counterparty": "counterparty",
+      "counterparty_iban": "counterparty_iban",
+      "reference": "reference",
+      "balance": "balance"
+    },
+    "sign": {
+      "mode": "signed"
+    }
+  },
+  "ing_nl": {
+    "kind": "bank",
+    "verified": true,
+    "description": "ING Netherlands current-account CSV as exported from Mijn ING, with Dutch or English headers. English layout verified against a real export on 2026-10-12 (910 rows, running balance reconciled); the Dutch header names are from the documented layout.",
+    "delimiter": "auto",
+    "decimal": ",",
+    "thousands": "",
+    "date_format": "%Y%m%d",
+    "columns": {
+      "booked_date": [
+        "Datum",
+        "Date"
+      ],
+      "amount": [
+        "Bedrag (EUR)",
+        "Amount (EUR)",
+        "Bedrag"
+      ],
+      "description": {
+        "join": [
+          "Mededelingen",
+          "Mutatiesoort",
+          "Notifications",
+          "Transaction type"
+        ]
+      },
+      "counterparty": [
+        "Naam / Omschrijving",
+        "Name / Description"
+      ],
+      "counterparty_iban": [
+        "Tegenrekening",
+        "Counterparty"
+      ],
+      "balance": [
+        "Saldo na mutatie",
+        "Resulting balance"
+      ],
+      "account_ref": [
+        "Rekening",
+        "Account"
+      ]
+    },
+    "sign": {
+      "mode": "indicator",
+      "column": [
+        "Af Bij",
+        "Debit/credit"
+      ],
+      "debit_values": [
+        "Af",
+        "Debit"
+      ],
+      "credit_values": [
+        "Bij",
+        "Credit"
+      ]
+    }
+  },
+  "rabobank_nl": {
+    "kind": "bank",
+    "verified": false,
+    "description": "Rabobank Netherlands CSV (one file can hold several accounts; rows of other accounts are skipped). UNVERIFIED: written from the publicly documented layout, never checked against a real export. Check the reconciliation result after the first import.",
+    "encoding": "cp1252",
+    "delimiter": ",",
+    "decimal": ",",
+    "thousands": "",
+    "date_format": "%Y-%m-%d",
+    "columns": {
+      "booked_date": "Datum",
+      "value_date": "Rentedatum",
+      "amount": "Bedrag",
+      "currency": "Munt",
+      "description": {
+        "join": [
+          "Omschrijving-1",
+          "Omschrijving-2",
+          "Omschrijving-3"
+        ]
+      },
+      "counterparty": "Naam tegenpartij",
+      "counterparty_iban": "Tegenrekening IBAN/BBAN",
+      "reference": "Volgnr",
+      "balance": "Saldo na trn",
+      "account_ref": "IBAN/BBAN"
+    },
+    "sign": {
+      "mode": "signed"
+    }
+  },
+  "generic_transactions": {
+    "kind": "broker_transactions",
+    "verified": true,
+    "description": "Documented generic broker transactions CSV. Comma separated, '.' decimals, ISO dates. Header: date,type plus any of isin,symbol,name,asset_class,quantity,price,currency,fee,fx_rate,amount,reference,description. type is one of buy, sell, dividend, interest, tax, fee, deposit, withdrawal, split. amount is the signed cash effect in the account currency with fees included (negative for a buy); when empty on a buy or sell it is computed as quantity x price / fx_rate, minus or plus the fee. For a split, quantity holds the ratio (2 = two-for-one).",
+    "delimiter": ",",
+    "decimal": ".",
+    "thousands": "",
+    "date_format": "%Y-%m-%d",
+    "columns": {
+      "date": "date",
+      "type": "type",
+      "isin": "isin",
+      "symbol": "symbol",
+      "name": "name",
+      "asset_class": "asset_class",
+      "quantity": "quantity",
+      "price": "price",
+      "currency": "currency",
+      "fee": "fee",
+      "fx_rate": "fx_rate",
+      "amount": "amount",
+      "reference": "reference",
+      "description": "description"
+    },
+    "kind_rule": {
+      "mode": "column",
+      "map": {
+        "buy": [
+          "buy",
+          "purchase",
+          "koop",
+          "aankoop"
+        ],
+        "sell": [
+          "sell",
+          "sale",
+          "verkoop"
+        ],
+        "dividend": [
+          "dividend"
+        ],
+        "interest": [
+          "interest",
+          "rente"
+        ],
+        "tax": [
+          "tax",
+          "withholding tax",
+          "belasting",
+          "dividendbelasting"
+        ],
+        "fee": [
+          "fee",
+          "costs",
+          "kosten"
+        ],
+        "deposit": [
+          "deposit",
+          "storting"
+        ],
+        "withdrawal": [
+          "withdrawal",
+          "opname"
+        ],
+        "split": [
+          "split"
+        ]
+      }
+    },
+    "amount_sign": "signed"
+  },
+  "degiro_nl_transactions": {
+    "kind": "broker_transactions",
+    "verified": false,
+    "description": "DEGIRO 'Transacties' CSV export, Dutch headers (trades only: dividends, taxes and deposits are in DEGIRO's separate account statement, which this profile does not read). UNVERIFIED: written from the commonly published layout, which has unnamed currency columns and has changed over time; never checked against a real export. Compare the result with the portfolio overview (tools/reconcile.py) before trusting it.",
+    "delimiter": ",",
+    "decimal": ",",
+    "thousands": "",
+    "date_format": "%d-%m-%Y",
+    "columns": {
+      "date": "Datum",
+      "isin": "ISIN",
+      "name": "Product",
+      "quantity": "Aantal",
+      "price": "Koers",
+      "currency": "after:Koers",
+      "fx_rate": "Wisselkoers",
+      "fee": [
+        "Transactiekosten en/of kosten van derden",
+        "Transactiekosten",
+        "Transactiekosten en/of"
+      ],
+      "amount": "Totaal",
+      "reference": "Order ID"
+    },
+    "kind_rule": {
+      "mode": "quantity_sign"
+    },
+    "amount_sign": "signed"
+  },
+  "generic_positions": {
+    "kind": "broker_positions",
+    "verified": true,
+    "description": "Documented generic portfolio / positions CSV: one row per holding, forming one complete snapshot. Comma separated, '.' decimals. Header: quantity plus isin and/or symbol, and any of name,asset_class,currency,cost_basis,date. cost_basis is the TOTAL cost of the holding in the account currency. Without a date column pass --as-of.",
+    "delimiter": ",",
+    "decimal": ".",
+    "thousands": "",
+    "date_format": "%Y-%m-%d",
+    "columns": {
+      "isin": "isin",
+      "symbol": "symbol",
+      "name": "name",
+      "asset_class": "asset_class",
+      "quantity": "quantity",
+      "currency": "currency",
+      "cost_basis": "cost_basis",
+      "date": "date"
+    }
+  }
+}

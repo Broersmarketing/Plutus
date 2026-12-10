@@ -1,0 +1,63 @@
+{
+  "_note": "Every scenario here is HYPOTHETICAL: a round-number 'what if', not a replay of any historical event and not a forecast. A shock is a fraction applied to the current value (-0.30 = minus 30%). Dimensions: asset_class, currency, country, sector, instrument. Shocks on asset_class, country and sector multiply together on a holding; an instrument shock replaces them; a currency shock multiplies on top.",
+  "scenarios": {
+    "equities_down_30": {
+      "name": "Equities -30%",
+      "description": "Hypothetical: every share, ETF and fund loses 30% of its value at once. Without --look-through every ETF and fund is treated as an equity fund; with --look-through only the equity part of a fund is hit.",
+      "hypothetical": true,
+      "shocks": [
+        {"dimension": "asset_class", "bucket": "equity", "shock": "-0.30"},
+        {"dimension": "asset_class", "bucket": "etf", "shock": "-0.30"},
+        {"dimension": "asset_class", "bucket": "fund", "shock": "-0.30"}
+      ]
+    },
+    "equities_down_50_property_down_15": {
+      "name": "Equities -50% and property -15%",
+      "description": "Hypothetical severe downturn: shares, ETFs and funds lose half their value and real estate loses 15%. Debts (mortgage, loans) stay unchanged, so the loss falls entirely on net worth.",
+      "hypothetical": true,
+      "shocks": [
+        {"dimension": "asset_class", "bucket": "equity", "shock": "-0.50"},
+        {"dimension": "asset_class", "bucket": "etf", "shock": "-0.50"},
+        {"dimension": "asset_class", "bucket": "fund", "shock": "-0.50"},
+        {"dimension": "asset_class", "bucket": "real_estate", "shock": "-0.15"}
+      ]
+    },
+    "usd_down_15_vs_eur": {
+      "name": "USD -15% vs EUR",
+      "description": "Hypothetical: the US dollar loses 15% against the euro; written for a ledger with EUR as base currency. Only holdings QUOTED in USD are hit. A euro-quoted fund that owns US assets is not captured, because the ledger does not record the currency of fund constituents.",
+      "hypothetical": true,
+      "shocks": [
+        {"dimension": "currency", "bucket": "USD", "shock": "-0.15"}
+      ]
+    },
+    "crypto_down_70": {
+      "name": "Crypto -70%",
+      "description": "Hypothetical: every crypto holding loses 70% of its value. Nothing else moves.",
+      "hypothetical": true,
+      "shocks": [
+        {"dimension": "asset_class", "bucket": "crypto", "shock": "-0.70"}
+      ]
+    },
+    "rates_shock_bonds_down_10": {
+      "name": "Rates shock: bonds -10%",
+      "description": "Hypothetical rise in interest rates expressed as a flat 10% fall in bond prices, with no allowance for the maturity of each bond. Directly held bonds are hit; bond ETFs and bond funds are only hit with --look-through, when their constituents are recorded as bonds.",
+      "hypothetical": true,
+      "shocks": [
+        {"dimension": "asset_class", "bucket": "bond", "shock": "-0.10"}
+      ]
+    },
+    "broad_risk_off": {
+      "name": "Broad risk-off: equities -40%, crypto -60%, property -10%, bonds -5%",
+      "description": "Hypothetical combined shock in which several asset classes fall together. The sizes are round illustrative numbers, not estimates of how these assets move together.",
+      "hypothetical": true,
+      "shocks": [
+        {"dimension": "asset_class", "bucket": "equity", "shock": "-0.40"},
+        {"dimension": "asset_class", "bucket": "etf", "shock": "-0.40"},
+        {"dimension": "asset_class", "bucket": "fund", "shock": "-0.40"},
+        {"dimension": "asset_class", "bucket": "crypto", "shock": "-0.60"},
+        {"dimension": "asset_class", "bucket": "real_estate", "shock": "-0.10"},
+        {"dimension": "asset_class", "bucket": "bond", "shock": "-0.05"}
+      ]
+    }
+  }
+}
