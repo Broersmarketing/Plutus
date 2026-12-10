@@ -1,5 +1,7 @@
 # Plutus
 
+[![Donate](https://img.shields.io/badge/Donate-Stripe-635BFF?logo=stripe&logoColor=white)](https://donate.stripe.com/9B6eVfezSfth8sbf5XcQU02)
+
 A personal CFO that runs on your own computer. Plutus keeps a private ledger of your money, works every figure out
 with plain code, and lets an AI agent answer your questions from those figures.
 
