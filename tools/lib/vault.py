@@ -406,5 +406,5 @@ def from_settings(s: dict, http=None) -> Vault:
     missing = [n for n, v in (("SUPABASE_URL", url), ("SUPABASE_SECRET_KEY", key), ("VAULT_KEY", s.get("VAULT_KEY"))) if not v]
     if missing:
         raise VaultError("not set: " + ", ".join(missing))
-    storage = Storage(url, key, s.get("VAULT_BUCKET") or "investeragent", http)
+    storage = Storage(url, key, s.get("VAULT_BUCKET") or "plutus", http)
     return Vault(storage, read_key(s.get("VAULT_KEY")), s.get("VAULT_NAME") or "ledger")

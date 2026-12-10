@@ -375,7 +375,7 @@ def test_a_full_scope_left_in_env_while_this_mac_uses_its_own_model_reaches_no_s
         assert said["ok"] is False and "--chat-totals" in said["error"] and npx.calls == []     # not even asked whether the CLI is there
     assert su.main(["--project-dir", str(folder), "keys", "--chat-totals", "--dry-run"]) == 0
     said = json.loads(capsys.readouterr().out)
-    assert said["settings"] == {"VAULT_NAME": "ledger", "VAULT_BUCKET": "investeragent", "CHAT_BACKEND": "claude",
+    assert said["settings"] == {"VAULT_NAME": "ledger", "VAULT_BUCKET": "plutus", "CHAT_BACKEND": "claude",
                                 "CLAUDE_SCOPE": "totals", "CLAUDE_MODEL": "claude-made-up-1"} and npx.calls == []
     assert said["chat"]["scope"] == "totals" and not any(secret in json.dumps(said) for secret in SECRETS)
     assert su.main(["--project-dir", str(folder), "keys", "--chat-totals"]) == 0

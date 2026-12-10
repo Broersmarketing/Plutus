@@ -55,7 +55,7 @@ SETTLE_SECONDS = 5              # see take_lock
 def settings() -> dict:
     s = load_settings()
     for name in ("VAULT_BUCKET", "VAULT_NAME"):
-        s.setdefault(name, {"VAULT_BUCKET": "investeragent", "VAULT_NAME": "ledger"}[name])
+        s.setdefault(name, {"VAULT_BUCKET": "plutus", "VAULT_NAME": "ledger"}[name])
     return s
 
 

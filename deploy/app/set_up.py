@@ -76,7 +76,7 @@ from app import door                          # noqa: E402
 SAVED = ROOT / "data" / "hosted_app" / "password.txt"
 HOSTS = SAVED.with_name("trusted-hosts.txt")         # the hosts the owner approved for that password (verify), one per line
 PROJECT = Path.home() / "plutus-vercel"
-BUCKET, NAME, DEMO = "investeragent", "ledger", "demo"
+BUCKET, NAME, DEMO = "plutus", "ledger", "demo"
 SCOPES = ("totals", "investments", "full")           # from least to most; what each sends is in SENDS
 OFF = "ollama"                                       # CHAT_BACKEND for no hosted chat: a model on the machine, and a server has none
 PLAIN = ("VAULT_NAME", "VAULT_BUCKET", "CHAT_BACKEND", "CLAUDE_SCOPE", "CLAUDE_MODEL")     # no secrets: shown with their values
