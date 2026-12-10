@@ -95,11 +95,9 @@ start on your own money, follow "First-time setup" in the [owner's guide](docs/O
 The first runs the unit tests. The second asks questions of the demo ledger and compares each answer with a value
 worked out by hand. Both use temporary files and never touch your ledger.
 
-## Contributing and security
+## Security
 
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to propose a change and what a change needs (tests, synthetic data
-  only).
-- Found a security problem? Please report it privately; [`SECURITY.md`](SECURITY.md) says how.
+Found a security problem? Please report it privately; [`SECURITY.md`](SECURITY.md) says how.
 
 ## Support
 
